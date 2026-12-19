@@ -3,12 +3,30 @@
 ## Secure configuration checkpoint
 
 1. Confirm the assessment PDF and the approved release window. Check the GitHub repository and intended `main` commit. Create or identify the owner-approved Supabase project, confirm its project reference and migration history, and back up existing production data.
-2. Apply `20261219195000_intake_ledger.sql`, `20261219212000_public_reports.sql`, and `20261219224500_report_recovery.sql` in order. Run `supabase migration list` and `supabase db push --dry-run` against the explicitly selected project before the authorized push. Do not reset an existing database.
+2. Apply `20261219195000_intake_ledger.sql`, `20261219212000_public_reports.sql`, and `20261219224500_report_recovery.sql` in order. Use the explicit remote commands below before the authorized push.
 3. Obtain the project's server-side `sb_secret_` key and set `INTAKE_SUPABASE_PROJECT` and `INTAKE_SUPABASE_SECRET_KEY`. The database role behind that key is privileged. Route all public requests through the application and keep the key in the deployment secret store.
 4. Create a dedicated Groq extraction key for `GROQ_API_KEY`. Generate independent random secrets for `INTAKE_IP_SECRET` and `REPORTS_IP_SECRET` in a trusted password manager using at least 32 bytes of randomness. Keep them stable across deployments. Rotating the report secret changes request and recipient fingerprints.
 5. Verify the Resend domain or follow its supported testing workflow with an authorized recipient. Store `RESEND_API_KEY` and the verified sender address in `RESEND_FROM`.
 6. Connect `Abhiix0/token-wise` to Vercel, select `main`, use Node.js 24 and honor the committed lockfile. Set `TOKENWISE_ORIGIN` to the exact canonical HTTPS origin with no trailing slash. Add secrets only to the Production environment. Leave paid features unconfigured in Preview and Development. Never set `REPORTS_LOCAL_RPC_ORIGIN` or `REPORTS_LOCAL_RPC_JWT` on Vercel. Confirm platform-provided ingress headers and environment variables before enabling mutations.
 7. Coordinate the migration and app cutover together. The new migration retires the old admission RPC and P05 cannot read version-2 snapshots. Use a forward-compatible application fix for rollback after version-2 writes. Trigger the approved deployment and record its canonical URL, deployment ID, commit, timestamp and status. For manual-only checks, leave AI and email variables unset. Confirm failures are recoverable before making the paid smoke calls.
+
+### Review and apply hosted migrations
+
+If this checkout has no `supabase/config.toml`, run `supabase init` from the repository root to create the local CLI configuration. Then replace `<approved-project-ref>` with the project reference you verified in the Supabase dashboard. With the installed Supabase CLI 2.117.0, pass that same reference to every command so the target is explicit even if the checkout was linked to another project. Use the CLI's secure credential configuration or password prompt.
+
+```text
+supabase migration list --project-ref <approved-project-ref>
+supabase db push --project-ref <approved-project-ref> --dry-run --skip-vault
+```
+
+Review the local and remote migration history and the dry-run output. Stop if the target, migration history, or proposed migrations differ from the approved plan. After owner approval, run the same push without `--dry-run` and list migrations again.
+
+```text
+supabase db push --project-ref <approved-project-ref> --skip-vault
+supabase migration list --project-ref <approved-project-ref>
+```
+
+These commands inspect and apply pending migrations only. Keep Vault and seed operations excluded. Never use `supabase db reset` on the hosted project.
 
 Platform references [Vercel environment variables](https://vercel.com/docs/environment-variables), [Vercel request headers](https://vercel.com/docs/headers/request-headers), [Supabase migrations](https://supabase.com/docs/guides/deployment/database-migrations), [Resend sending](https://resend.com/docs/api-reference/emails/send-email).
 

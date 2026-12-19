@@ -24,18 +24,24 @@ const emailCopy = {
   unconfigured: "Email service is unavailable. Your public link is ready.",
 };
 
+function recoveryStorage() {
+  try { return window.sessionStorage; }
+  catch { return null; }
+}
+
 export function ReportActions({ snapshot, enabled }: { snapshot: AnalysisSnapshot; enabled: boolean }) {
   const decision = conversionState(snapshot.analysis);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const savedHeading = useRef<HTMLHeadingElement>(null);
-  const recovery = useRef<ReportRecovery | null>(null);
+  const recovery = useRef<Partial<Record<ReportIntent, ReportRecovery | null>>>({});
   const analysisIdentity = snapshot.reviewed.catalogVersion + "/" + snapshot.analyzedAt;
   const [intent, setIntent] = useState<ReportIntent>("save-report");
   const [receipt, setReceipt] = useState<ReportReceipt | null>(null);
   const [emailRequested, setEmailRequested] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [missingAttempt, setMissingAttempt] = useState<string | null>(null);
 
   const receiptId = receipt?.publicId;
   useEffect(() => {
@@ -43,15 +49,19 @@ export function ReportActions({ snapshot, enabled }: { snapshot: AnalysisSnapsho
   }, [receiptId]);
 
   function remember(action: ReportIntent, value: ReportRecovery | null) {
-    recovery.current = value;
-    writeRecovery(window.sessionStorage, action, value);
+    recovery.current[action] = value;
+    const storage = recoveryStorage();
+    if (storage) writeRecovery(storage, action, value);
   }
 
   async function openForm(event: MouseEvent<HTMLButtonElement>, action: ReportIntent) {
     trigger.current = event.currentTarget;
-    const local = readRecovery(window.sessionStorage, action, analysisIdentity);
-    const previous = local ?? (action === intent ? recovery.current : null);
-    recovery.current = previous;
+    const storage = recoveryStorage();
+    const local = storage ? readRecovery(storage, action, analysisIdentity) : null;
+    const cached = recovery.current[action];
+    const previous = cached === undefined ? local : cached;
+    recovery.current[action] = previous;
+    setMissingAttempt(null);
     setIntent(action);
     setReceipt(previous?.receipt ?? null);
     if (action !== intent) setEmailRequested(false);
@@ -61,6 +71,11 @@ export function ReportActions({ snapshot, enabled }: { snapshot: AnalysisSnapsho
       if (previous?.receipt) savedHeading.current?.focus();
       return;
     }
+    await checkRecovery(action, previous);
+  }
+
+  async function checkRecovery(action: ReportIntent, previous: ReportRecovery, startNew = false) {
+    setMissingAttempt(null);
     setBusy(true);
     try {
       const response = await fetch("/api/reports/recover", {
@@ -76,10 +91,22 @@ export function ReportActions({ snapshot, enabled }: { snapshot: AnalysisSnapsho
       } else if (result.status === "pending") {
         setError("This report is still being saved. Reopen this form in a moment to check it.");
       } else if (result.status === "missing") {
-        setError("No saved report was found. Re-enter any contact details to retry the same submission.");
-      }
+        if (startNew) {
+          remember(action, null);
+          setError("");
+        } else {
+          setMissingAttempt(previous.attempt);
+          setError("No saved report was found. Retry with the same details or start a new submission to change them.");
+        }
+      } else throw new Error("Unexpected recovery status");
     } catch { setError("The previous save could not be checked. Reopen the form or retry with the same details."); }
     finally { setBusy(false); }
+  }
+
+  async function startNewSubmission() {
+    const previous = recovery.current[intent];
+    if (busy || !previous || previous.receipt || previous.attempt !== missingAttempt) return;
+    await checkRecovery(intent, previous, true);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -94,8 +121,9 @@ export function ReportActions({ snapshot, enabled }: { snapshot: AnalysisSnapsho
         spendBand: value("spend") || undefined, consent: fields.has("consent"),
       } } : {}),
     };
-    const previous: ReportRecovery = recovery.current ?? { version: 1, analysis: analysisIdentity, attempt: crypto.randomUUID() };
+    const previous: ReportRecovery = recovery.current[intent] ?? { version: 1, analysis: analysisIdentity, attempt: crypto.randomUUID() };
     remember(intent, previous);
+    setMissingAttempt(null);
     setBusy(true);
     setError("");
     try {
@@ -105,7 +133,6 @@ export function ReportActions({ snapshot, enabled }: { snapshot: AnalysisSnapsho
       });
       const payload: unknown = await response.json();
       if (!response.ok) {
-        if (response.status === 422) remember(intent, null);
         setError(payload && typeof payload === "object" && "message" in payload && typeof payload.message === "string"
           ? payload.message : "Report saving is temporarily unavailable.");
         return;
@@ -119,7 +146,7 @@ export function ReportActions({ snapshot, enabled }: { snapshot: AnalysisSnapsho
   }
 
   async function retryEmail() {
-    const previous = recovery.current;
+    const previous = recovery.current[intent];
     if (!previous || !receipt || busy) return;
     setBusy(true);
     setError("");
@@ -181,6 +208,8 @@ export function ReportActions({ snapshot, enabled }: { snapshot: AnalysisSnapsho
         </div>}
         {intent !== "save-report" && <label className="report-check"><input type="checkbox" name="consent" required/>
           {intent === "consultation" ? "Record my explicit interest in this fictional consultation workflow." : "Record my interest in future price-drop notifications."}</label>}
+        {missingAttempt && <button className="button secondary" type="button" disabled={busy}
+          onClick={startNewSubmission}>Start a new submission</button>}
         <button className="button" type="submit" disabled={busy}>{busy ? "Saving…" : intent === "save-report" ? "Create public report" : "Record interest and create report"}</button>
       </form>}
       {error && <p role="alert" className="result-notice">{error}</p>}

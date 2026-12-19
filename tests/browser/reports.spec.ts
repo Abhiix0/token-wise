@@ -40,9 +40,15 @@ async function analyze(page: Page, monthlyRequests: number) {
   return reviewed;
 }
 
-test("anonymous save, social preview and consultation use real report persistence", async ({ page, browser }) => {
+test("anonymous save, social preview and consultation work with sessionStorage denied", async ({ page, browser }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const reviewed = await analyze(page, 1_000_000);
+  await page.evaluate(() => {
+    Object.defineProperty(window, "sessionStorage", {
+      configurable: true,
+      get() { throw new DOMException("Storage access denied", "SecurityError"); },
+    });
+  });
   const headers = { origin: new URL(page.url()).origin };
   const data = { reviewed, attempt: randomUUID(), share: true, intent: "save-report" };
   expect((await page.request.post("/api/reports", { headers: { origin: "https://example.invalid" }, data })).status()).toBe(403);
@@ -106,6 +112,10 @@ test("anonymous save, social preview and consultation use real report persistenc
   await dialog.getByLabel(/Record my explicit interest/).check();
   await dialog.getByRole("button", { name: "Record interest and create report" }).click();
   await expect(dialog.getByRole("heading", { name: "Interest recorded" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Save report", exact: true }).click();
+  await expect(dialog.getByRole("link", { name: "Open public report" })).toHaveAttribute("href", url);
+  await expect(dialog.getByRole("button", { name: "Start a new submission" })).toHaveCount(0);
 });
 
 test("email unavailability preserves the report and price-drop consent stays separate", async ({ page }) => {
@@ -154,7 +164,7 @@ test("email unavailability preserves the report and price-drop consent stays sep
   await expect(dialog.getByRole("heading", { name: "Interest recorded" })).toBeVisible();
 });
 
-test("reviewed AI intake and manual fallback reach a production analysis and save", async ({ page }) => {
+test("reviewed AI and manual intake can restart saving after a confirmed missing report", async ({ page }) => {
   let extract = true;
   await page.route("**/api/intake", (route) => extract ? route.fulfill({ json: {
     workloads: [{ providerId: "openai", modelId: "openai.gpt-6.3-astra", monthlyRequests: 40_000,
@@ -189,10 +199,39 @@ test("reviewed AI intake and manual fallback reach a production analysis and sav
   await page.getByRole("button", { name: "Save report", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("I agree to create a public report.").check();
-  await page.route("**/api/reports", (route) => route.fulfill({ status: 503, json: { message: "Temporary test storage outage." } }), { times: 1 });
-  await dialog.getByRole("button", { name: "Create public report" }).click();
+  await dialog.getByLabel("Email me the report link").check();
+  await dialog.getByLabel("Email address").fill("original@example.invalid");
+  let firstAttempt: string | undefined;
+  await page.route("**/api/reports", (route) => {
+    firstAttempt = route.request().postDataJSON().attempt;
+    return route.fulfill({ status: 503, json: { message: "Temporary test storage outage." } });
+  }, { times: 1 });
+  const create = dialog.getByRole("button", { name: "Create public report" });
+  const close = dialog.getByRole("button", { name: "Close" });
+  const save = page.getByRole("button", { name: "Save report", exact: true });
+  const restart = dialog.getByRole("button", { name: "Start a new submission" });
+  await create.click();
   await expect(dialog.getByText("Temporary test storage outage.")).toBeVisible();
-  await dialog.getByRole("button", { name: "Create public report" }).click();
+  await expect(restart).toHaveCount(0);
+  await close.click();
+  await page.route("**/api/reports/recover", (route) => route.fulfill({ json: { status: "pending" } }), { times: 1 });
+  await save.click();
+  await expect(dialog.getByText(/still being saved/)).toBeVisible();
+  await expect(restart).toHaveCount(0);
+  await close.click();
+  await save.click();
+  await expect(dialog.getByText(/No saved report was found/)).toBeVisible();
+  await dialog.getByLabel("Email address").fill("updated@example.invalid");
+  const recheck = page.waitForResponse((response) => response.url().endsWith("/api/reports/recover"));
+  await restart.click();
+  expect((await (await recheck).json()).status).toBe("missing");
+  await expect(restart).toHaveCount(0);
+  const newRequest = page.waitForRequest((request) => request.url().endsWith("/api/reports") && request.method() === "POST");
+  await create.click();
+  const { attempt, contact } = (await newRequest).postDataJSON();
+  expect(firstAttempt).toBeDefined();
+  expect(attempt).not.toBe(firstAttempt);
+  expect(contact.email).toBe("updated@example.invalid");
   await expect(dialog.getByRole("heading", { name: "Public report created" })).toBeVisible();
   await dialog.getByRole("button", { name: "Close" }).click();
   await page.reload();
