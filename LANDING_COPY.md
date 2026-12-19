@@ -16,12 +16,12 @@ Pending for submission. The cost illustration is an example of the analysis layo
 
 ## FAQ
 
-**Is my data stored?** The foundation keeps your draft in the current page only. Reloading clears it. The public example uses illustrative data.
+**Is my data stored?** Workload drafts are saved in your browser. The latest analysis stays in this tab for the session. Raw descriptions are excluded from saved results, and the public example uses illustrative data.
 
-**How accurate is this?** The preview demonstrates the report layout with illustrative numbers. Future estimates will depend on your usage, published rates, and documented assumptions.
+**How accurate is this?** Live estimates depend on your usage, published rates, and documented assumptions. The results explain which costs are conditional or unavailable.
 
 **Do I need to create an account?** No. TokenWise is designed as a free tool without accounts.
 
-**How are cheaper models recommended?** The planned comparison checks task suitability, quality requirements, and token limits before ranking eligible models by estimated cost. Validate candidates on your own workload before switching.
+**How are cheaper models recommended?** The engine checks task evidence, quality requirements, capabilities, and token limits before ranking eligible models by estimated cost. Validate candidates on your own workload before switching.
 
 **Where does the pricing data come from?** The pricing catalog cites official provider documentation and shows when each rate was checked. Example reports use separate illustrative figures.

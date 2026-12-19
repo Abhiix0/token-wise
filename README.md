@@ -1,6 +1,6 @@
 # TokenWise
 
-TokenWise is a free, no-login LLM cost optimization tool for developers and engineering leads who pay for model APIs. The current preview lets you browse official provider rates, draft workloads against available models, and explore illustrative savings and a public report.
+TokenWise is a free, no-login LLM cost optimization tool for developers and engineering leads who pay for model APIs. Browse published provider rates, configure your workloads, and run a live estimate with recommendations and pricing evidence.
 
 ## Quick start
 
@@ -18,8 +18,8 @@ Open http://localhost:3000. The preview requires no environment variables. For a
 | Route | Preview behavior |
 | --- | --- |
 | `/` | Landing page, model coverage and expandable pricing disclosures |
-| `/optimizer` | Editable example prompts and in-memory drafts with dependent provider and model selectors |
-| `/results` | Empty state |
+| `/optimizer` | Persistent reviewed drafts, optional AI extraction and server-authoritative analysis |
+| `/results` | Latest analysis in this tab, with a genuine empty state |
 | `/results?example=1` | Illustrative savings, waterfall, and recommendations |
 | `/report/example` | Public example with link copying |
 | `/report/<unknown>` | Friendly HTTP 404 |
@@ -36,7 +36,7 @@ Open http://localhost:3000. The preview requires no environment variables. For a
 
 See [TESTS.md](TESTS.md) for commands, [ARCHITECTURE.md](ARCHITECTURE.md) for implementation boundaries, and [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md) for submission status. Live deployment, final production screenshots, and a demo video are release work.
 
-P02 exposes a standalone deterministic engine through `analyzeWorkloads(workloads, catalog, options)`. Catalog `2026-12-19.3` includes 18 models across six provider categories. Quick estimates use ordinary workload fields. Optional inputs refine billing, traffic and eligibility assumptions. Meterline is an explicitly hypothetical calculation on eligible remaining spend. The public results and report routes still use illustrative data. P03 adds manual and AI-assisted workload configuration. P04 live results integration is pending. [Pricing sources](PRICING_SOURCES.md) and [Model tiers](MODEL_TIERS.md) document coverage and evidence.
+P02 exposes a standalone deterministic engine through `analyzeWorkloads(workloads, catalog, options)`. Catalog `2026-12-19.3` includes 18 models across six provider categories. Quick estimates use ordinary workload fields. Optional inputs refine billing, traffic and eligibility assumptions. Meterline is an explicitly hypothetical calculation on eligible remaining spend. P03 adds manual and AI-assisted workload configuration. P04 renders live results and retains separate illustrative example routes. [Pricing sources](PRICING_SOURCES.md) and [Model tiers](MODEL_TIERS.md) document coverage and evidence.
 
 Run the local verification gates with Node.js 22 or later.
 
@@ -54,7 +54,7 @@ git diff --check
 
 ## Workload intake
 
-On `/optimizer`, add manual workload cards or select **Extract workloads** to append AI-generated drafts. Example prompts only fill the description box. Review and edit all extracted fields, including missing percentages. **Validate workloads** sends the reviewed configuration to the server-owned catalog and deterministic engine. Draft fields persist locally, and **Clear workload drafts** removes them. The description and advanced assumptions stay out of reload storage.
+On `/optimizer`, add manual workload cards or select **Extract workloads** to append AI-generated drafts. Example prompts only fill the description box. Review and edit all extracted fields, including missing percentages. **Analyze workload** sends the reviewed configuration to the server-owned catalog and deterministic engine, then opens `/results`. Draft fields persist locally, and **Clear workload drafts** removes them. The latest reviewed result survives a reload in the same tab. Raw descriptions and private evidence notes stay out of results storage.
 
 Manual mode requires no environment variables. Paid extraction requires a trusted Vercel deployment and one shared Supabase ledger. Apply [the intake migration](supabase/migrations/20261219195000_intake_ledger.sql) to an authorized project. Configure these server-only values using the deployment secret settings.
 
@@ -75,3 +75,9 @@ Vercel must supply the trusted ingress header. Keep the variables blank for loca
 | Optimizer | [Desktop](docs/screenshots/optimizer-1440.png) | [Mobile](docs/screenshots/optimizer-360.png) |
 | Example results | [Desktop](docs/screenshots/results-1440.png) | [Mobile](docs/screenshots/results-360.png) |
 | Public example | [Desktop](docs/screenshots/report-1440.png) | [Mobile](docs/screenshots/report-360.png) |
+
+## Live results
+
+The results page distinguishes conditional, partial, evaluated-zero and unquantifiable estimates. It shows provider savings and any hypothetical Meterline scenario independently. Review the waterfall and model evidence, return to your saved workload drafts to recalculate, or clear the tab's saved analysis. Paid AI configuration is optional for this journey.
+
+Live-result screenshots are available at [desktop](docs/screenshots/live-results-1440.png) and [mobile](docs/screenshots/live-results-360.png). The public example remains at `/report/example`.

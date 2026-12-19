@@ -23,3 +23,7 @@ Reviewed the existing deterministic engine and the provider documentation behind
 ## P03 engineering on 2026-12-19
 
 Corrected the P02 capability, cache allocation and idle workload cases. Added versioned draft storage, reviewable extraction and the server-authoritative engine handoff. Chose Groq strict structured output and an atomic Postgres ledger with a conservative per-request reservation. Verified concurrency in a disposable local database. An initial unit suite failed when the route's app alias was unresolved by Vitest, so the test now exercises the route through relative imports. Authorized live deployment credentials were unavailable. Owner hours and reflections remain pending.
+
+## P04 engineering on 2026-12-19
+
+Connected reviewed analyses to a tab-scoped results screen and separated provider savings from hypothetical commercial amounts. Added exact presentation formatting, honest partial and unknown states, verified catalog evidence, routing inputs and results conversion intents. Retained the approved Ledger Glacier layout and independent example routes. The original assessment PDF and authorized live provider configuration were unavailable. Owner hours and reflections remain pending.

@@ -19,6 +19,8 @@ flowchart LR
   D --> U[User review and edits]
   U --> H[POST /api/workloads]
   H --> E[Server catalog and deterministic engine]
+  E --> S[Validated tab-scoped analysis snapshot]
+  S --> A[Live results and conversion intent]
   P --> C[Clipboard action]
 ```
 
@@ -68,7 +70,7 @@ The top-level and per-workload `status` fields describe pricing coverage and pro
 
 `meterline.monthly` and `meterline.annual` expose baseline, selected provider cost and savings, eligible remaining spend, discount, final spend and combined savings. Omitted commitment options produce no simulation. The legacy `eligiblePercentOfStandardSpend` option remains accepted as an alias for the share of remaining spend. Provider totals and provider scenario ordering are independent of Meterline.
 
-P03 supplies reviewed workloads with stable catalog IDs and explicitly entered refinements. P04 should render the status and assumptions alongside each estimate and preserve source and row details for verification. A later server-authoritative report can re-run the same interface against the recorded catalog version.
+P03 supplies reviewed workloads with stable catalog IDs and explicitly entered refinements. P04 renders the status and assumptions alongside each estimate and preserves source and row details for verification. A later server-authoritative report can re-run the same interface against the recorded catalog version.
 
 ## Implemented in P03
 
@@ -81,3 +83,15 @@ The ledger serializes reservation and settlement through a PostgreSQL transactio
 `POST /api/workloads` validates handoff version 1, the server-owned catalog version, workload lines and keyed options. The engine preserves schema version 2 and returns its full conditional status, partial totals, and evidence. A workload set needs at least one positive request count. Idle lines within such a set and positive-volume zero-cost baselines remain valid. Unknown required capabilities can leave savings insufficient, and invalid cache allocations retain baseline details while invalidating optimization evaluation.
 
 At 10,000 reports/day, the shared ledger is independent of report storage. Keep the reservation transaction short and monitor lock waits, unconfirmed holds and table growth. Retain unresolved holds until reconciled and use a reviewed retention policy for settled rows. Later phases can cache immutable reports and queue email independently.
+
+## Implemented in P04
+
+The editor validates the reviewed handoff and submits it to `POST /api/workloads`. The route runs the P02 engine against the server-owned catalog and normalizes private evidence and routing notes before calculation. The editor validates the entire response and stores a version-1 analysis snapshot containing the accepted inputs, the schema-version-2 result, current catalog version and analysis timestamp. Workloads are joined by stable ID. A successful calculation replaces the prior snapshot and navigates to `/results`. Validation, server or network errors preserve drafts and the prior timestamped analysis.
+
+The latest snapshot lives in `sessionStorage` within a 1.5 million character storage limit. When storage is denied or the snapshot exceeds the limit, the current page session retains it in memory and displays a reload warning. Stale versions, mismatched catalog versions and corrupted state require recalculation. The editor's draft storage is independent. Advanced controls apply to the submitted run and reopening the editor loads the ordinary drafts. The example query is an explicit separate mode.
+
+Financial presentation rounds once using integer decimal arithmetic. Amounts below one cent are labeled as sub-cent and unavailable totals stay unquantified. The provider waterfall renders the engine's before, after and savings values, with decimal scaling used only for chart geometry. The chart has a textual equivalent. Partial results expose only the priced subset and its line-level steps. Meterline uses its separate commercial scenario based on eligible remaining spend.
+
+The conversion selector compares unrounded provider savings with the strict monthly boundaries of $50 and $1,000. Evaluated zero has its own copy, and unknown or partial results prioritize refinement. A hypothetical-only threshold crossing gets a separate explanation. Disabled controls identify the future consultation, price-drop and report actions.
+
+P05 should accept reviewed handoff version 1 and a typed conversion intent, rerun the deterministic engine on the matching server-owned catalog, and create its own durable timestamp, sanitized report and lead records. Browser snapshots and client totals are presentation state. The P04 routes expose no private share link or submission success state.

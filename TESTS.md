@@ -80,3 +80,13 @@ For the database test, start a disposable `postgres:18-alpine` container with a 
 ### Local P03 results on 2026-12-19
 
 The isolated Windows verification copy passed the clean lockfile install, lint, type checking, 99 Vitest tests, catalog documentation check, production build, Chromium installation and 20 Playwright tests. The six existing production page checks returned the expected HTTP statuses. The workload endpoint returned HTTP 200 and engine schema version 2 with a conditional estimate. The unconfigured intake endpoint returned HTTP 503 with manual fallback. The production prompt and emitted schema matched PROMPTS.md. PostgreSQL 18 admitted one of eight simultaneous attempts near the cap and rejected the other seven. Git whitespace checks passed. Live Groq and hosted Supabase verification require authorized configuration.
+
+## P04 live results verification
+
+- `tests/unit/results.test.ts` checks receipt validation, stable IDs, storage versions, exact decimal presentation, conversion thresholds, routing, evidence and independently expected P02 costs.
+- `tests/browser/intake.spec.ts` exercises manual and reviewed extraction flows through live results, including fallback after AI failure.
+- `tests/browser/results.spec.ts` covers actual server-backed analyses, partial totals, zero versus unknown savings, conversion states, pricing evidence, reconciliation, routing, recalculation, reload, storage failures and example isolation. The responsive checks cover 360, 390, 768 and 1440 pixels. Fixed financial reference workloads are submitted through the production endpoint.
+- Set `TOKENWISE_P04_SCREENSHOTS` to the screenshot output directory and run the results spec to capture the live desktop and mobile states. Normal test runs leave screenshots unchanged.
+### P04 local verification on 2026-12-19
+
+The clean lockfile installation, lint, type check, catalog documentation check, production build, Chromium installation, 120 Vitest tests and 30 Playwright tests passed in the isolated Windows checkout. The browser run used the repository's two-worker CI setting after timeouts in four-worker Windows runs. Existing page smoke checks returned the expected statuses, including the unknown report's HTTP 404. The workload API returned HTTP 422 for invalid input and HTTP 200 with schema version 2 for a valid conditional estimate. With authorized AI credentials absent, intake returned its expected HTTP 503 and the manual browser journey passed. The desktop and mobile screenshots were inspected. Live Groq and hosted Supabase verification remains blocked by unavailable authorized configuration.
