@@ -1,10 +1,16 @@
+import { useState } from "react";
+import { decimal } from "@/lib/engine/decimal";
+import { routingAllocation } from "@/lib/domain/routing-input";
 import type { AnalysisInput } from "@/lib/domain/analysis-input";
 import { analysisInputSchema } from "@/lib/domain/analysis-input";
 import type { Workload } from "@/lib/domain/workload";
 
 const capabilities = ["vision", "tools", "structuredOutput"] as const;
 
-export function readAdvanced(form: FormData, workload: Workload) {
+type ModelOption = { id: string; name: string };
+type ProviderOption = { name: string; models: ModelOption[] };
+
+export function readAdvanced(form: FormData, workload: Workload, candidates: ModelOption[]) {
   const get = (field: string) => String(form.get(workload.id + "-" + field) ?? "").trim();
   const value: AnalysisInput = {};
   const basis = get("basis");
@@ -20,19 +26,38 @@ export function readAdvanced(form: FormData, workload: Workload) {
   const requiredCapabilities = capabilities.filter((key) => get(key));
   if (requiredCapabilities.length) value.requiredCapabilities = requiredCapabilities;
   if (get("meterline") !== "") value.commitment = { eligiblePercentOfRemainingSpend: Number(get("meterline")) };
+  const candidate = get("routing-model");
+  const percent = get("routing-percent");
+  const rationale = get("routing-rationale");
+  if (candidate || percent || rationale) {
+    const routing = routingAllocation(workload.modelId, candidate, percent, rationale, get("routing-basis"));
+    if (!routing || !candidates.some(({ id }) => id === candidate)) return { success: false } as const;
+    value.routing = routing;
+  }
   if (["prefix", "hits", "writes", "ttl", "storage"].some((key) => get(key))) {
     if (!get("cache-confirmed") || ["prefix", "hits", "writes", "ttl"].some((key) => get(key) === ""))
       return { success: false } as const;
-    value.caches = [{ modelId: workload.modelId, prefixTokens: Number(get("prefix")),
+    const cacheModel = get("cache-model") || workload.modelId;
+    if (!candidates.some(({ id }) => id === cacheModel)) return { success: false } as const;
+    value.caches = [{ modelId: cacheModel, prefixTokens: Number(get("prefix")),
       hitPercent: Number(get("hits")), writePercent: Number(get("writes")), ttlMinutes: Number(get("ttl")),
       confirmedPrefixAndRetention: true, ...(get("storage") ? { storageTokenHours: get("storage") } : {}),
     }];
-    if (value.caches[0].hitPercent + value.caches[0].writePercent > 100) return { success: false } as const;
+    if (decimal(value.caches[0].hitPercent).add(decimal(value.caches[0].writePercent)).compare(decimal(100)) > 0) return { success: false } as const;
   }
   return analysisInputSchema.safeParse(value);
 }
 
-export function AdvancedOptions({ id }: { id: string }) {
+export function AdvancedOptions({ id, currentModelId, providers }: {
+  id: string; currentModelId: string; providers: ProviderOption[];
+}) {
+  const [percent, setPercent] = useState("");
+  const share = routingAllocation(currentModelId, "candidate", percent, "split", "hypothetical");
+  const remaining = share?.routes[0].percent;
+  const options = (excludeCurrent: boolean) => providers.map((provider) =>
+    <optgroup key={provider.name} label={provider.name}>{provider.models.filter((model) =>
+      !excludeCurrent || model.id !== currentModelId).map((model) =>
+      <option key={model.id} value={model.id}>{model.name}</option>)}</optgroup>);
   const name = (field: string) => id + "-" + field;
   return <details>
     <summary>Advanced assumptions</summary>
@@ -63,7 +88,34 @@ export function AdvancedOptions({ id }: { id: string }) {
       </fieldset>
       <label className="field">Hypothetical Meterline eligible spend (%)<input name={name("meterline")} inputMode="decimal"/></label>
     </div>
-    <fieldset><legend>Measured cache profile for the current model</legend>
+    <fieldset><legend>Optional mixed routing</legend>
+      <div className="field-grid">
+        <label className="field">Candidate model
+          <select name={name("routing-model")} defaultValue="" disabled={!currentModelId}>
+            <option value="">No split proposed</option>{options(true)}
+          </select>
+        </label>
+        <label className="field">Easier requests sent to candidate (%)
+          <input name={name("routing-percent")} inputMode="decimal" value={percent} onChange={(event) => setPercent(event.target.value)}/>
+        </label>
+        <label className="field">Difficult requests remaining on current model (%)
+          <input value={remaining ?? ""} readOnly/>
+        </label>
+        <label className="field">Routing evidence
+          <select name={name("routing-basis")} defaultValue="hypothetical">
+            <option value="hypothetical">Hypothetical split</option><option value="confirmed">Validated on my workload</option>
+          </select>
+        </label>
+        <label className="field">Rationale for the split<input name={name("routing-rationale")} maxLength={500}/></label>
+      </div>
+      <p className="helper">Use a share between 0% and 100%, with up to four decimal places. The engine checks cost and eligibility. Validate quality on easier requests before changing production routing.</p>
+    </fieldset>
+    <fieldset><legend>Measured cache profile</legend>
+      <label className="field">Model measured for caching
+        <select name={name("cache-model")} defaultValue="">
+          <option value="">Current model</option>{options(true)}
+        </select>
+      </label>
       <label><input name={name("cache-confirmed")} type="checkbox"/> I confirmed the eligible prefix and retention</label>
       <div className="field-grid">
         {([["prefix", "Cached prefix tokens"], ["hits", "Cache reads (%)"], ["writes", "Cache writes (%)"],

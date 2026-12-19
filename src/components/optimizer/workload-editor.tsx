@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { analysisResponseSchema, createSnapshot } from "@/lib/domain/analysis-snapshot";
+import { storeAnalysis } from "@/lib/results/session";
 import { Plus } from "lucide-react";
 import type { ProviderId } from "@/lib/catalog/types";
 import { createHandoffSchema } from "@/lib/domain/handoff";
@@ -34,6 +37,7 @@ type ModelInput = NonNullable<ReturnType<Parameters<typeof createWorkloadsSchema
 type ProviderOption = { id: ProviderId; name: string; models: (ModelInput & { id: string; name: string })[] };
 
 export function WorkloadEditor({ providers, catalogVersion }: { providers: ProviderOption[]; catalogVersion: string }) {
+  const router = useRouter();
   const [prompt, setPrompt] = useState("");
   const [drafts, setDrafts] = useState<WorkloadDraft[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -148,9 +152,10 @@ export function WorkloadEditor({ providers, catalogVersion }: { providers: Provi
       return;
     }
     const form = new FormData(event.currentTarget);
+    const candidates = providers.flatMap(({ models }) => models);
     const options: Record<string, AnalysisInput> = {};
     for (const line of validated.data.workloads) {
-      const result = readAdvanced(form, line);
+      const result = readAdvanced(form, line, candidates);
       if (!result.success) {
         setSubmission("Review the advanced assumptions for workload " + line.id + ".");
         return;
@@ -159,20 +164,35 @@ export function WorkloadEditor({ providers, catalogVersion }: { providers: Provi
     }
     setErrors({});
     setSubmitting(true);
+    const reviewed = { ...validated.data, optionsByWorkloadId: options };
     try {
       const response = await fetch("/api/workloads", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...validated.data, optionsByWorkloadId: options }),
+        body: JSON.stringify(reviewed),
         signal: AbortSignal.timeout(10_000),
       });
-      const result = await response.json();
-      if (!response.ok || result.version !== 1 || result.analysis?.schemaVersion !== "2") {
-        setSubmission(result.message ?? result.analysis?.problems?.[0]?.message ?? "Workload validation failed. Review your inputs.");
+      const body: unknown = await response.json();
+      const result = analysisResponseSchema.safeParse(body);
+      if (!response.ok) {
+        const message = body && typeof body === "object" && "message" in body && typeof body.message === "string"
+          ? body.message : undefined;
+        setSubmission(message ?? (result.success ? result.data.analysis.problems[0]?.message : undefined)
+          ?? "The server rejected these workloads. Review your inputs and try again.");
         return;
       }
-      setSubmission(`Reviewed workload configuration validated. Engine status: ${result.analysis.status.replaceAll("-", " ")}. Live results will be available in P04.`);
+      if (!result.success) {
+        setSubmission("The analysis response could not be verified. Try again.");
+        return;
+      }
+      const snapshot = createSnapshot(reviewed, result.data.analysis, new Date().toISOString());
+      if (!snapshot.success) {
+        setSubmission("The result does not match this configuration. Try again.");
+        return;
+      }
+      storeAnalysis(snapshot.data);
+      router.push("/results");
     } catch {
-      setSubmission("The server could not validate this configuration. Your drafts are available to retry.");
+      setSubmission("The analysis could not finish. Your drafts are available to retry.");
     } finally { setSubmitting(false); }
   }
 
@@ -252,7 +272,7 @@ export function WorkloadEditor({ providers, catalogVersion }: { providers: Provi
             const reviewed = event.target.checked;
             setDrafts((current) => current.map((line) => line.id === id ? { ...line, reviewed } : line));
           }}/> I reviewed this extracted workload</label>}
-          <AdvancedOptions id={id}/>
+          <AdvancedOptions key={model?.id ?? "none"} id={id} currentModelId={model?.id ?? ""} providers={providers}/>
           <button className="text-action" aria-label={`Remove workload ${id}`} type="button" onClick={() => {
             setDrafts((current) => current.filter((line) => line.id !== id));
             setSubmission("");
@@ -261,13 +281,13 @@ export function WorkloadEditor({ providers, catalogVersion }: { providers: Provi
         </details>;
       })}
       {drafts.length > 0 && <div className="prompt-actions">
-        <button className="text-action" disabled={submitting} type="submit">{submitting ? "Validating..." : "Validate workloads"}</button>
+        <button className="text-action" disabled={submitting} type="submit">{submitting ? "Analyzing workload…" : "Analyze workload"}</button>
         <button className="text-action" type="button" disabled={extracting || submitting} onClick={() => {
           setDrafts([]); setErrors({}); setExplanations({}); setSubmission(""); setIntakeStatus("");
           addButton.current?.focus();
         }}>Clear workload drafts</button>
       </div>}
-      {drafts.length > 0 && <p className="helper">{validated.success && !needsReview ? "Ready for server validation." : "Complete the required fields and review extracted drafts."}</p>}
+      {drafts.length > 0 && <p className="helper">{validated.success && !needsReview ? "Ready to analyze." : "Complete the required fields and review extracted drafts."}</p>}
       <p className="helper" role="status">{submission}</p>
     </form>
   </>;

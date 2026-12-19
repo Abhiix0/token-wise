@@ -163,3 +163,35 @@ textarea { display:block; min-height:100px; resize:vertical; font-family:var(--m
 @media (min-width:761px) {
   .report-disclosures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.5rem; }
 }
+
+/* Results use the existing Ledger Glacier surfaces and financial typography. */
+.live-results .savings-amount { font-size:clamp(3.25rem,8vw,8rem); overflow-wrap:anywhere; }
+.live-results .spend strong,.result-value,.result-metrics dd,.live-chart-list dd { font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.result-unavailable { font:400 clamp(2.6rem,5vw,4.75rem)/.95 var(--serif); color:var(--primary); margin-block:1rem; }
+.result-notice { padding:.7rem .9rem; margin-block:.85rem; border-inline-start:3px solid var(--control-border); background:var(--surface); }
+.result-lines { display:grid; gap:1rem; margin-top:.75rem; }
+.result-line { padding:clamp(1rem,3vw,2rem); }
+.result-line-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:.7rem 1.25rem; }
+.result-line-heading h3 { font:400 clamp(1.7rem,3vw,2.55rem)/1.12 var(--serif); margin:.3rem 0; }
+.result-value { font-family:var(--mono); font-size:.86rem; color:var(--primary); padding:.35rem .65rem; background:var(--positive); border-radius:5px; }
+.result-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 12rem), 1fr)); gap:.55rem 1rem; margin-block:1rem; }
+.result-metrics div { min-width:0; border-block-start:1px solid var(--border); padding:.55rem 0; }
+.result-metrics dt,.live-chart-list small { color:var(--muted); font-size:.82rem; }
+.result-metrics dd { font-family:var(--mono); margin:.25rem 0 0; }
+.result-notes { list-style:disc; padding-inline-start:1.25rem; line-height:1.55; overflow-wrap:anywhere; }
+.result-notes a { color:var(--primary); text-decoration:underline; text-underline-offset:.18em; }
+.result-notes li + li { margin-top:.3rem; }
+.live-chart-list dd { text-align:right; white-space:normal; font-family:var(--mono); }
+.live-chart-list small { display:block; }
+.line-waterfall { margin:.9rem 0; }
+.alternatives { margin-top:1.15rem; }
+.alternatives h4 { font-size:1rem; margin:0; }
+.alternative summary span { color:var(--muted); padding-inline-start:.45rem; }
+.result-conversion .button { margin-top:.55rem; }
+@media (max-width:480px) {
+  .live-results .waterfall-amount { display:none; }
+  .live-results .spend { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:.55rem; }
+  .live-results .spend strong { font-size:clamp(1.55rem,8vw,2rem); }
+  .result-line-heading { display:block; }
+  .result-value { display:inline-block; margin-top:.35rem; }
+}

@@ -1,24 +1,40 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Ripple } from "@/components/visuals/ripple";
+import { catalog } from "@/lib/catalog/catalog";
+import { listActiveProviders } from "@/lib/catalog/queries";
+import { waterfallStep } from "@/lib/engine/reconciliation";
+import { decimal } from "@/lib/engine/decimal";
+import { LiveResults } from "@/components/results/live-results";
 import { Waterfall } from "@/components/results/waterfall";
 import { annualSavings, dollars, example, monthlySavings, optimized, reduction } from "@/lib/fixtures/example";
 
-export const metadata = { title: "Analysis results", robots: { index: false } };
+export const metadata = { title: "Analysis results", robots: { index: false, follow: false } };
+
+function illustratedWaterfall() {
+  let current = decimal(example.current);
+  const levers = ["replacement", "cache", "batch", "routing", "commitment"] as const;
+  const steps = example.changes.map(({ amount }, index) => {
+    const after = current.sub(decimal(amount));
+    const step = waterfallStep(levers[index], current.toString(), after.toString());
+    current = after;
+    return step;
+  });
+
+  return steps;
+}
 
 export default async function ResultsPage({ searchParams }: { searchParams: Promise<{ example?: string | string[] }> }) {
   if ((await searchParams).example !== "1") {
-    return (
-      <section className="shell screen">
-        <p className="eyebrow">Analysis results</p>
-        <h1 className="screen-heading">No analysis yet.</h1>
-        <div className="empty">
-          <p>Open the optimizer to explore workload setup, or view an illustrative analysis.</p>
-          <div className="actions"><Link className="button" href="/optimizer">Analyze Workload</Link><Link className="text-action" href="/results?example=1">Explore Example <ArrowRight size={18} aria-hidden="true"/></Link></div>
-        </div>
-      </section>
-    );
+    const providers = new Map(listActiveProviders().map(({ id, name }) => [id, name]));
+    return <LiveResults catalog={{
+      version: catalog.version,
+      models: Object.fromEntries(catalog.models.map(({ id, name, provider, checkedAt }) =>
+        [id, { name, provider: providers.get(provider) ?? provider, checkedAt }])),
+      sources: Object.fromEntries(catalog.sources.map((source) => [source.id, source])),
+    }}/>;
   }
+
 
   return (
     <div className="screen">
@@ -43,14 +59,14 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
             <p id="save-status" className="helper">Saving personal reports is unavailable in this preview.</p>
           </section>
           <div>
-            <Waterfall/>
+            <Waterfall current={String(example.current)} optimized={String(optimized)} steps={illustratedWaterfall()} illustrative/>
             <section className="recommendations">
               <h2>Recommended changes</h2>
               {example.changes.map((change) => change.workload && (
                 <details className="workload-card" key={change.label}>
                   <summary>{change.workload} <span>−{dollars(change.amount)} / mo</span></summary>
                   <p><strong>{change.label}.</strong> {change.rationale}</p>
-                  <p>Top-three comparison: price, quality tier, and trade-offs will appear with verified catalog data.</p>
+                  <p>Live results show ranked model comparisons and task-quality evidence.</p>
                 </details>
               ))}
             </section>
@@ -58,7 +74,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
         </div>
         <section className="lower">
           <details><summary>Optimization assumptions</summary><p>Savings are illustrative sequential deltas. Annual savings assume twelve identical months. Routing and committed capacity contribute $0 in this example.</p></details>
-          <details><summary>Pricing and benchmark sources</summary><p>Source links will accompany production model comparisons. The example uses illustrative figures.</p></details>
+          <details><summary>Pricing and benchmark sources</summary><p>Live results cite pricing and quality evidence. The example uses illustrative figures.</p></details>
           <div className="panel lower"><h2>Explore savings with Meterline</h2><p className="helper">This example illustrates where a consultation option could appear for substantial savings. Meterline is fictional and requests are unavailable in this preview.</p></div>
         </section>
       </div>
