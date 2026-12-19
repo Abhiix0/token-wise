@@ -8,6 +8,7 @@ import { parseSnapshot } from "@/lib/domain/analysis-snapshot";
 import { analysisIsTemporary, clearAnalysis, readAnalysis, subscribeAnalysis } from "@/lib/results/session";
 import { conversionState, percentage, savingsKnown, usd } from "@/lib/results/presentation";
 import type { AnalysisResult } from "@/lib/domain/analysis";
+import { ReportActions } from "./report-actions";
 import { Meterline } from "./meterline";
 import { Waterfall } from "./waterfall";
 import { EvidenceLinks, WorkloadRecommendations } from "./workload-recommendations";
@@ -28,19 +29,14 @@ function Conversion({ analysis }: { analysis: AnalysisResult }) {
     efficient: ["No additional verified savings were identified under these assumptions.", "Revisit the estimate when pricing, eligibility or usage changes."],
     unknown: ["Refine your estimate", "Complete the missing workload information or confirm the relevant pricing and optimization assumptions."],
   };
-  const label = { consultation: "Request a Meterline consultation", "price-drop": "Tell me when prices drop for my stack",
-    "save-report": "Save report", refine: "Edit workloads" };
   return <section className="panel lower result-conversion" data-intent={intent}>
     <h2>{copy[kind][0]}</h2><p>{copy[kind][1]}</p>
     {hypotheticalCrossing && <p className="result-notice">Only the separate hypothetical Meterline scenario exceeds $1,000 per month.</p>}
-    {intent === "refine" ? <Link className="button" href="/optimizer">{label[intent]}</Link> :
-      <><button className="button" type="button" disabled aria-describedby="conversion-availability">{label[intent]}</button>
-        <p className="helper" id="conversion-availability">{intent === "consultation"
-          ? "Meterline is fictional. Consultation requests are unavailable." : "This action is unavailable in the current release."}</p></>}
+    {intent === "refine" && <Link className="button" href="/optimizer">Edit workloads</Link>}
   </section>;
 }
 
-export function LiveResults({ catalog }: { catalog: ResultCatalog }) {
+export function LiveResults({ catalog, reportsEnabled }: { catalog: ResultCatalog; reportsEnabled: boolean }) {
   const raw = useSyncExternalStore<string | null | undefined>(subscribeAnalysis, readAnalysis, () => undefined);
   const snapshot = useMemo(() => typeof raw === "string" ? parseSnapshot(raw, catalog.version) : null, [raw, catalog.version]);
   if (!snapshot) return <section className="shell screen">
@@ -90,6 +86,7 @@ export function LiveResults({ catalog }: { catalog: ResultCatalog }) {
             <Link className="button" href="/optimizer">Edit workloads <ArrowRight size={18} aria-hidden="true"/></Link>
             <button className="text-action" type="button" onClick={clearAnalysis}>Clear saved analysis</button>
           </div>
+          <ReportActions key={analyzedAt} snapshot={snapshot} enabled={reportsEnabled}/>
         </section>
         <div>
           {analysis.totals && known ? <Waterfall current={analysis.totals.baselineMonthly} optimized={analysis.totals.optimizedMonthly} steps={analysis.waterfall}/>

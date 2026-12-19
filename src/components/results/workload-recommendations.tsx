@@ -65,6 +65,19 @@ export function WorkloadRecommendations({ snapshot, catalog }: { snapshot: Analy
         const known = selected && savingsKnown(result.savingsStatus, selected.monthlySavings);
         const changes = selected?.levers.map((lever) => leverNames[lever]) ?? [];
         const reason = result.problems[0]?.message;
+        const explanation = selected?.levers.map((lever) => {
+          switch (lever) {
+            case "replacement": return "The selected model met the available task-quality, capability and pricing checks and lowered estimated plan cost.";
+            case "cache": return "The cheaper plan accounts for the supplied repeated prefix, cache reads, writes and applicable storage.";
+            case "batch": return "The supplied delay-tolerant share uses applicable batch prices.";
+            case "routing": return options?.routing?.basis === "confirmed"
+              ? "The current model handles difficult requests and the cheaper candidate handles the easier share you marked as validated."
+              : "The current model handles difficult requests and the cheaper candidate handles the hypothetical easier share.";
+            case "grouped": return "The engine evaluated these changes together where savings interact.";
+            case "commitment": return "Review the remaining eligible spend in the separate hypothetical commercial scenario.";
+          }
+        }).join(" ");
+
         return <article className="panel result-line" key={workload.id}>
           <header className="result-line-heading">
             <div><p className="eyebrow">{tasks[workload.task]} · {workload.monthlyRequests.toLocaleString("en-US")} requests / month</p>
@@ -78,11 +91,8 @@ export function WorkloadRecommendations({ snapshot, catalog }: { snapshot: Analy
           </dl>
           {baseline && <p className="helper">{basis[baseline.basis]} · model checked {catalog.models[baseline.modelId]?.checkedAt ?? "date unavailable"}</p>}
           <p><strong>{changes.length ? changes.join(" + ") : known ? "Keep the current model" : "No verified change"}</strong></p>
-          <p>{reason ?? (routing.length
-            ? `Keep difficult requests on the current model and test the easier segment on the candidate. ${options?.routing?.basis === "confirmed" ? "You marked this split as validated." : "This split is hypothetical."}`
-            : changes.length ? "This is the engine-selected provider configuration at the supplied usage and eligibility assumptions."
-            : selected ? "The engine selected no provider change with the current evidence and inputs."
-            : "This workload needs more information before a provider plan can be evaluated.")}</p>
+          <p>{reason ?? (explanation || (selected ? "The engine selected no provider change with the current evidence and inputs."
+            : "This workload needs more information before a provider plan can be evaluated."))}</p>
           {selected?.provisional && <p className="result-notice">This plan is conditional on the assumptions below. Validate quality on representative requests before changing models.</p>}
           {routing.length > 0
             ? <ul className="result-notes">{routing.map(({ modelId, share }) =>

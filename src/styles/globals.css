@@ -195,3 +195,14 @@ textarea { display:block; min-height:100px; resize:vertical; font-family:var(--m
   .result-line-heading { display:block; }
   .result-value { display:inline-block; margin-top:.35rem; }
 }
+
+.report-entry { margin-block:1rem; padding-top:.85rem; border-top:1px solid var(--border); }
+.report-entry .helper { margin-block:.3rem .65rem; }
+.report-dialog { width:min(94vw,660px); max-height:88vh; overflow:auto; margin:auto; color:var(--foreground); }
+.report-dialog::backdrop { background:rgb(24 37 29 / .52); }
+.report-dialog .section-bar { margin-bottom:.9rem; align-items:start; }
+.report-dialog h2 { font-size:clamp(1.8rem,5vw,2.7rem); }
+.report-check { display:flex; align-items:flex-start; gap:.55rem; margin:.8rem 0; }
+.report-check input { flex:none; margin-top:.3rem; accent-color:var(--primary); }
+.report-fields { margin:.8rem 0 1rem; }
+.report-dialog .actions,.report-dialog .button { margin-block:.4rem; }

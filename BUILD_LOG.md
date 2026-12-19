@@ -27,3 +27,7 @@ Corrected the P02 capability, cache allocation and idle workload cases. Added ve
 ## P04 engineering on 2026-12-19
 
 Connected reviewed analyses to a tab-scoped results screen and separated provider savings from hypothetical commercial amounts. Added exact presentation formatting, honest partial and unknown states, verified catalog evidence, routing inputs and results conversion intents. Retained the approved Ledger Glacier layout and independent example routes. The original assessment PDF and authorized live provider configuration were unavailable. Owner hours and reflections remain pending.
+
+## P05 report delivery
+
+Added the server-authoritative snapshot projection, immutable report persistence, private purpose-specific contact capture, leased transactional email recovery, public routes and generated social cards. Extended local and CI verification with disposable PostgreSQL and PostgREST integration. Hosted-provider acceptance requires authorized configuration and smoke tests. P06 remains pending owner approval.

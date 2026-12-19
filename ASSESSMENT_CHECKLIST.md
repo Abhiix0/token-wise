@@ -54,3 +54,11 @@ Manual drafts support persistence, accessible validation and clearing. Optional 
 ## P04 acceptance details
 
 Real reviewed workloads now reach live results without email, login or AI configuration. The screen shows reconciled provider costs, qualified and partial estimates, catalog evidence, ranked alternatives, evaluated routing options and a separate fictional Meterline scenario. P05 will provide live conversion submissions, email and durable public reports. P06 retains deployment and final acceptance evidence.
+
+## P05 owner acceptance
+
+- Verify the anonymous, consultation, and price-drop flows in the isolated environment.
+- Deploy both migrations and configure the canonical host, trusted ingress, and server-only credentials.
+- Confirm hosted Groq reservation, settlement and billed usage with an authorized extraction.
+- Send one authorized transactional message from the verified sender. Check receipt and open its report in a clean browser.
+- Confirm the report and social preview on the canonical origin and approve the retention and deletion procedures.

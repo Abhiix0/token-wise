@@ -90,3 +90,9 @@ The isolated Windows verification copy passed the clean lockfile install, lint, 
 ### P04 local verification on 2026-12-19
 
 The clean lockfile installation, lint, type check, catalog documentation check, production build, Chromium installation, 120 Vitest tests and 30 Playwright tests passed in the isolated Windows checkout. The browser run used the repository's two-worker CI setting after timeouts in four-worker Windows runs. Existing page smoke checks returned the expected statuses, including the unknown report's HTTP 404. The workload API returned HTTP 422 for invalid input and HTTP 200 with schema version 2 for a valid conditional estimate. With authorized AI credentials absent, intake returned its expected HTTP 503 and the manual browser journey passed. The desktop and mobile screenshots were inspected. Live Groq and hosted Supabase verification remains blocked by unavailable authorized configuration.
+
+## P05 report verification
+
+Run `npm ci`, `npm run lint`, `npm run type-check`, `npm test`, `node --experimental-strip-types scripts/catalog-docs.mjs --check`, `npm run build`, and `npx playwright install chromium`. Run `npm run test:browser` against that production build. The report browser spec is gated by the isolated report harness. Run `npm run test:reports:db -- --browser` with Docker to exercise real PostgreSQL and PostgREST RPCs plus production Chromium flows with synthetic inputs and no paid credentials. `npm run test:reports:db` runs the database suite alone. For P03, run `node scripts/test-intake-ledger.mjs` with `TOKENWISE_TEST_PG_CONTAINER` naming a fresh disposable PostgreSQL container.
+
+Hosted acceptance requires authorized Supabase writes, Groq extraction with ledger settlement, a Resend test to an approved recipient, a clean-session public read, and validation of the social image on the canonical host.

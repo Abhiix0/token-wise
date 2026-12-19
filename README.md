@@ -81,3 +81,9 @@ Vercel must supply the trusted ingress header. Keep the variables blank for loca
 The results page distinguishes conditional, partial, evaluated-zero and unquantifiable estimates. It shows provider savings and any hypothetical Meterline scenario independently. Review the waterfall and model evidence, return to your saved workload drafts to recalculate, or clear the tab's saved analysis. Paid AI configuration is optional for this journey.
 
 Live-result screenshots are available at [desktop](docs/screenshots/live-results-1440.png) and [mobile](docs/screenshots/live-results-360.png). The public example remains at `/report/example`.
+
+## Save and share a report
+
+Review an analysis, choose **Save report**, and acknowledge that anyone with the link can open it. Email is optional. A qualifying result can also record separately consented fictional Meterline consultation or price-drop interest. Launching the app without report configuration leaves the analysis available.
+
+For hosted operation, apply the intake ledger migration and then the public reports migration through the Supabase migration workflow. Set the existing server-only Supabase settings, `REPORTS_IP_SECRET` and the canonical HTTPS `TOKENWISE_ORIGIN`. Set `RESEND_API_KEY` and `RESEND_FROM` for a verified sender. Configure the existing P03 variables separately for authenticated Groq extraction. Use `npm run test:reports:db` for disposable local PostgreSQL and PostgREST. Add `-- --browser` after `npm run build` and Chromium installation for the browser integration. The test adapter accepts only loopback origins and is disabled on Vercel.

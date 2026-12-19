@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "type-check": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:reports:db": "node scripts/test-reports-db.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5",
