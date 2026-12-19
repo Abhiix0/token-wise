@@ -63,7 +63,7 @@
     "caching": {
       "status": "supported",
       "method": "automatic",
-      "minimumPrefix": null,
+      "minimumPrefix": 4096,
       "retention": "Implicit, best effort up to 24 hours; no retention guarantee.",
       "writeBilling": "standard-input",
       "restrictions": "Identical reusable prefix. No explicit caching on this model.",
@@ -96,20 +96,31 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "code": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "frontier",
+        "rationale": "Google uses Carbon for deep analysis of subtle distributed code issues.",
+        "sources": [
+          "google-selection"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider example. No repository-specific evaluation."
       },
       "rag": {
         "tier": "unknown",
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "agentic": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "frontier",
+        "rationale": "Google recommends Carbon for long-horizon work and deep verification.",
+        "sources": [
+          "google-selection"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider guidance. Performance depends on orchestration and tool quality."
       }
     },
     "caveats": [
-      "Grounding, tools, free tier, flex, priority, Vertex AI, and long decode are excluded."
+      "Grounding, tools, free tier, flex, priority, Vertex AI, and long decode are excluded.",
+      "Google announces a Gemini 4 cache-write and lifetime change for 2027-01-12. This snapshot uses rates in effect on its verification date."
     ]
   },
   {
@@ -176,7 +187,7 @@
     "caching": {
       "status": "supported",
       "method": "automatic",
-      "minimumPrefix": null,
+      "minimumPrefix": 4096,
       "retention": "Implicit, best effort up to 24 hours; no retention guarantee.",
       "writeBilling": "standard-input",
       "restrictions": "Identical reusable prefix. No explicit caching on this model.",
@@ -209,8 +220,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "code": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "capable",
+        "rationale": "Google places Neon between the fastest and deepest reasoning options for code tasks.",
+        "sources": [
+          "google-selection"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider positioning. Benchmark conditions and reasoning levels can change results."
       },
       "rag": {
         "tier": "unknown",
@@ -222,7 +238,8 @@
       }
     },
     "caveats": [
-      "Grounding, tools, free tier, flex, priority, Vertex AI, and long decode are excluded."
+      "Grounding, tools, free tier, flex, priority, Vertex AI, and long decode are excluded.",
+      "Google announces a Gemini 4 cache-write and lifetime change for 2027-01-12. This snapshot uses rates in effect on its verification date."
     ]
   },
   {
@@ -316,12 +333,22 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "extraction": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "economical",
+        "rationale": "Google targets high-volume simple data processing with the Flash-Lite model.",
+        "sources": [
+          "google-flash-lite"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Documented workload fit. Measure schema accuracy, especially on difficult inputs."
       },
       "summarization": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "economical",
+        "rationale": "Google recommends Flash-Lite for high-volume summarization.",
+        "sources": [
+          "google-selection"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider workload guidance. Long documents and factual fidelity need separate validation."
       },
       "code": {
         "tier": "unknown",

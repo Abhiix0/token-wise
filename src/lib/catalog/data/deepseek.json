@@ -102,8 +102,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "code": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "frontier",
+        "rationale": "The GA release documents repository and terminal coding benchmarks for the Pro snapshot.",
+        "sources": [
+          "deepseek-pro-eval"
+        ],
+        "evidence": "published-evaluation",
+        "limitations": "Provider-reported evaluations with specific harnesses, versions and effort. Scores across releases are not directly comparable."
       },
       "rag": {
         "tier": "unknown",
@@ -221,8 +226,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "code": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "capable",
+        "rationale": "DeepSWE and terminal results support coding suitability for the Flash snapshot.",
+        "sources": [
+          "deepseek-flash-eval"
+        ],
+        "evidence": "published-evaluation",
+        "limitations": "Provider-reported evaluations with specific harnesses, versions and effort. Scores across releases are not directly comparable."
       },
       "rag": {
         "tier": "unknown",

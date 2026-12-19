@@ -1,5 +1,17 @@
 [
   {
+    "id": "openai-astra",
+    "provider": "openai",
+    "title": "GPT-6.3 Astra API model card",
+    "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gpt-6.3-astra"
+    ],
+    "claims": "Exact maximum input, output and combined context limits plus request-dependent pricing.",
+    "limitations": "Default API text token limits; endpoint and reasoning settings may affect the available budget."
+  },
+  {
     "id": "openai-pricing",
     "provider": "openai",
     "title": "OpenAI API pricing",
@@ -359,6 +371,30 @@
     "limitations": "No fixed TTL or universal prefix size assumed."
   },
   {
+    "id": "deepseek-pro-eval",
+    "provider": "deepseek",
+    "title": "DeepSeek API changelog, V4 Pro GA update",
+    "url": "https://api-docs.deepseek.com/updates/",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "deepseek-v4-pro"
+    ],
+    "claims": "Provider reports Terminal Bench 2.1, NL2Repo and DeepSWE for V4 Pro GA.",
+    "limitations": "Provider scores are harness-specific and apply to the published snapshot."
+  },
+  {
+    "id": "deepseek-flash-eval",
+    "provider": "deepseek",
+    "title": "DeepSeek V4.1 Flash 1214 release",
+    "url": "https://api-docs.deepseek.com/news/news261214/",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "deepseek-flash"
+    ],
+    "claims": "DeepSWE and Terminal-Bench results for V4.1 Flash 1214.",
+    "limitations": "Provider reports results with particular harness and effort settings. No cross-harness comparison."
+  },
+  {
     "id": "groq-models",
     "provider": "groq",
     "title": "GroqCloud supported models",
@@ -446,5 +482,55 @@
     ],
     "claims": "Groq counts reasoning as part of the token output for supported reasoning models.",
     "limitations": "Reasoning effort affects usage. Use completion-token usage from the inference provider."
+  },
+  {
+    "id": "anthropic-sonnet-eval",
+    "provider": "anthropic",
+    "title": "Anthropic Claude Sonnet 5.5 release and evaluation",
+    "url": "https://www.anthropic.com/claude-sonnet-5-5",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "claims": "Reports relative Sonnet 5.5 results for Terminal-Bench 4.0, FrontierCode and CursorBench.",
+    "limitations": "Benchmarks use specific effort settings and scaffolding. Relative performance varies with benchmark and task."
+  },
+  {
+    "id": "mistral-ministral-intended-use",
+    "provider": "mistral",
+    "title": "Ministral 3B technical documentation, intended use",
+    "url": "https://legal.mistral.ai/documents/Ministral%203%20-%203B%20-%20Technical%20Documentation%20for%20Downstream%20Providers.pdf#page=6",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "ministral-3-3b-25-12"
+    ],
+    "claims": "Names text classification, extraction, and retrieval-augmented generation as intended applications.",
+    "limitations": "Model-developer intended use, with no calibrated quality threshold for the hosted API."
+  },
+  {
+    "id": "groq-gpt-oss-eval",
+    "provider": "groq",
+    "title": "OpenAI gpt-oss evaluations",
+    "url": "https://openai.com/index/introducing-gpt-oss/#evaluations",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b"
+    ],
+    "claims": "Developer publishes Codeforces competition coding and TauBench tool-use evaluations.",
+    "limitations": "Developer evaluated weights under its own harness, not a measurement of the hosted Groq endpoint."
+  },
+  {
+    "id": "openai-model-selection",
+    "provider": "openai",
+    "title": "OpenAI model selection guide",
+    "url": "https://developers.openai.com/api/docs/guides/model-selection",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gpt-6.1-terra",
+      "gpt-6-luna"
+    ],
+    "claims": "The guide recommends Terra for concise summaries and Luna for field extraction and routine triage.",
+    "limitations": "Provider workload guidance. No production accuracy threshold is established."
   }
 ]

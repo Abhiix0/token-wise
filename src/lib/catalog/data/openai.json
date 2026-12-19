@@ -95,7 +95,7 @@
     },
     "capabilities": {
       "context": 1050000,
-      "maxInput": null,
+      "maxInput": 922000,
       "maxOutput": 128000,
       "contextKind": "combined",
       "tasks": [
@@ -113,7 +113,8 @@
       "restrictions": "Text-generation scope. Limits refer to documented default inference.",
       "sources": [
         "openai-models",
-        "openai-reasoning"
+        "openai-reasoning",
+        "openai-astra"
       ]
     },
     "caching": {
@@ -152,8 +153,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "code": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "frontier",
+        "rationale": "OpenAI identifies Astra as its strongest option for complex coding.",
+        "sources": [
+          "openai-models"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider model guidance. Repository, harness and reasoning effort affect results."
       },
       "rag": {
         "tier": "unknown",
@@ -321,16 +327,26 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "code": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "capable",
+        "rationale": "OpenAI describes Sol as its everyday coding model.",
+        "sources": [
+          "openai-models"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider use-case positioning, without a model-equivalence claim."
       },
       "rag": {
         "tier": "unknown",
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "agentic": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "capable",
+        "rationale": "OpenAI lists powering agents at scale as a target workload.",
+        "sources": [
+          "openai-models"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Tool reliability varies by harness and reasoning effort."
       }
     },
     "caveats": [
@@ -478,16 +494,26 @@
     },
     "quality": {
       "chat": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "capable",
+        "rationale": "Clear natural writing is a documented strength for ordinary conversational responses.",
+        "sources": [
+          "openai-models"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider description. No calibrated conversational benchmark used."
       },
       "extraction": {
         "tier": "unknown",
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "summarization": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "capable",
+        "rationale": "OpenAI explicitly describes concise summarization as a Terra use case.",
+        "sources": [
+          "openai-model-selection"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider guidance. Factual fidelity for long or specialized input needs separate validation."
       },
       "code": {
         "tier": "unknown",
@@ -651,8 +677,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "extraction": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "economical",
+        "rationale": "The provider recommends Luna for bounded field extraction and routine triage.",
+        "sources": [
+          "openai-model-selection"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Documented use case. Test schema fidelity and edge cases on representative inputs."
       },
       "summarization": {
         "tier": "unknown",

@@ -104,8 +104,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "agentic": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "frontier",
+        "rationale": "Mistral describes Large 4 as its most capable agentic coding model and documents tool use.",
+        "sources": [
+          "mistral-large"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider guidance restricted to its model family and supported use cases."
       }
     },
     "caveats": [
@@ -201,8 +206,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "code": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "capable",
+        "rationale": "The Small 4 model card describes the unified architecture as replacing Devstral-style coding alongside general instruction and reasoning.",
+        "sources": [
+          "mistral-small"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider positioning, without an independent benchmark threshold."
       },
       "rag": {
         "tier": "unknown",
@@ -298,8 +308,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "extraction": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "economical",
+        "rationale": "Developer documentation specifically supports classification and extraction on a compact model.",
+        "sources": [
+          "mistral-ministral-intended-use"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Intended use evidence. Verify field accuracy on representative inputs."
       },
       "summarization": {
         "tier": "unknown",
@@ -310,8 +325,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "rag": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "economical",
+        "rationale": "Developer documentation explicitly supports retrieval-grounded question answering.",
+        "sources": [
+          "mistral-ministral-intended-use"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Measure retrieval quality and groundedness together; the model card does not isolate either."
       },
       "agentic": {
         "tier": "unknown",

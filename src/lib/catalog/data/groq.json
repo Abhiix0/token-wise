@@ -97,16 +97,26 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "code": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "capable",
+        "rationale": "The model developer reports competitive Codeforces performance against its reference reasoning models.",
+        "sources": [
+          "groq-gpt-oss-eval"
+        ],
+        "evidence": "published-evaluation",
+        "limitations": "Competition coding is narrower than repository maintenance. Hosting and inference settings can differ."
       },
       "rag": {
         "tier": "unknown",
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "agentic": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "capable",
+        "rationale": "The Groq deployment card describes multi-step agent workflows, long context and tool use.",
+        "sources": [
+          "groq-gpt-oss-120"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider deployment guidance. Quantization, effort and tools affect performance."
       }
     },
     "caveats": [
@@ -211,8 +221,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "code": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "economical",
+        "rationale": "Groq documents affordable coding use and reports a repository coding evaluation.",
+        "sources": [
+          "groq-gpt-oss-20"
+        ],
+        "evidence": "published-evaluation",
+        "limitations": "Provider-reported performance. The hosting card does not fully specify the evaluation harness."
       },
       "rag": {
         "tier": "unknown",

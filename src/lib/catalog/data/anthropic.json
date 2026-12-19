@@ -124,8 +124,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "agentic": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "frontier",
+        "rationale": "Anthropic explicitly recommends Fable for demanding, long-horizon agent work.",
+        "sources": [
+          "anthropic-models"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider use-case guidance. Real agents depend on tool setup and task horizon."
       }
     },
     "caveats": [
@@ -249,8 +254,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "code": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "frontier",
+        "rationale": "Anthropic positions Opus for long-running agentic coding.",
+        "sources": [
+          "anthropic-models"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider task positioning. A tenant's repository tasks and tooling can differ substantially."
       },
       "rag": {
         "tier": "unknown",
@@ -382,8 +392,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "code": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "capable",
+        "rationale": "Published terminal and repository benchmarks support scoped coding tasks.",
+        "sources": [
+          "anthropic-sonnet-eval"
+        ],
+        "evidence": "published-evaluation",
+        "limitations": "Provider results change with effort and harness. Model ordering differs across benchmarks."
       },
       "rag": {
         "tier": "unknown",
@@ -544,8 +559,13 @@
         "rationale": "Evidence for this model and task has not met the catalog threshold."
       },
       "extraction": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "economical",
+        "rationale": "Anthropic targets high-volume classification and extraction with Haiku.",
+        "sources": [
+          "anthropic-models"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider use-case guidance. Accuracy must be checked on representative labeled documents."
       },
       "summarization": {
         "tier": "unknown",
