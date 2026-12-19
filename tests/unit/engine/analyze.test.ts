@@ -88,7 +88,7 @@ test("checks context and capabilities and marks average fit as provisional", () 
   const visionless = { ...improved, capabilities: { ...improved.capabilities, vision: false } };
   const tiny = syntheticModel("tiny", "0.1", "0.1", { capabilities: { ...base.capabilities, maxInput: 100 } });
   expect(run({ ...confirmed, requiredCapabilities: ["vision"] }, [base, visionless, tiny]).workloads[0].decisions)
-    .toMatchObject([{ reason: { code: "capability-unverified" } }, { reason: { code: "token-limit" } }]);
+    .toMatchObject([{ reason: { code: "capability-unsupported" } }, { reason: { code: "token-limit" } }]);
   expect(run({ current: { kind: "standard" } }, [base, improved]).workloads[0])
     .toMatchObject({ status: "conditional", alternatives: [{ modelId: "small", provisional: true }] });
 });
@@ -125,6 +125,8 @@ test("requires a verified minimum prefix and separate read/write shares", () => 
   expect(tooSmall.workloads[0].opportunities).toContainEqual(expect.objectContaining({ reason: expect.objectContaining({ code: "cache-prefix" }) }));
   expect(runCache(confirmed, [optimizedBase]).totals?.monthlySavings).toBe("0");
   const over = runCache({ ...confirmed, caches: [{ ...cacheInput, writePercent: 30 }] }, [optimizedBase]);
+  expect(over).toMatchObject({ status: "invalid-input", savingsStatus: "invalid-input", totals: null,
+    workloads: [{ baseline: { monthlyCost: "8" }, selected: null }] });
   expect(over.workloads[0].rejected).toContainEqual(expect.objectContaining({ reason: expect.objectContaining({ code: "cache-allocation" }) }));
 });
 
@@ -301,4 +303,20 @@ test("zero evaluated savings and unknown optimization savings are distinct", () 
   expect(runCache({ ...confirmed, caches: [cacheInput] }, [withOptimization(base, { write: true })]).totals).not.toBeNull();
   expect(runCache({ ...confirmed, caches: [{ ...cacheInput, hitPercent: 0, writePercent: 100 }] },
     [withOptimization(base, { write: true })]).workloads[0].savingsStatus).toBe("zero-evaluated");
+});
+
+test("unknown capability leaves cheaper scenarios unresolved", () => {
+  const unknown = { ...improved, capabilities: { ...improved.capabilities, vision: null } };
+  const line = { ...workload, repeatedPrefixPercent: 0, batchEligiblePercent: 0 };
+  expect(run({ ...confirmed, requiredCapabilities: ["vision"] }, [base, unknown], line))
+    .toMatchObject({ savingsStatus: "insufficient-information", workloads: [{
+      decisions: [{ eligible: false, reason: { code: "capability-unverified" } }],
+    }] });
+});
+
+test("rejects entirely idle sets while preserving idle lines in a valid set", () => {
+  const idle = { ...workload, id: "idle", monthlyRequests: 0 };
+  const snapshot = syntheticCatalog(base);
+  expect(analyzeWorkloads([idle], snapshot).status).toBe("invalid-input");
+  expect(analyzeWorkloads([idle, workload], snapshot).workloads[0].baseline?.monthlyCost).toBe("0");
 });

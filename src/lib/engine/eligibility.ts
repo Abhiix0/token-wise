@@ -22,7 +22,9 @@ export function evaluateCandidate(model: Model, workload: Workload, input: Analy
   if (qualityRank[quality.tier] < minimum[workload.quality])
     return failure("quality-below-requirement", "The evidence-backed quality tier is below the requested minimum.");
   for (const capability of input.requiredCapabilities ?? []) {
-    if (model.capabilities[capability] !== true)
+    if (model.capabilities[capability] === false)
+      return failure("capability-unsupported", "A required capability is unsupported.");
+    if (model.capabilities[capability] === null)
       return failure("capability-unverified", `Required capability is unavailable or unverified: ${capability}.`);
   }
   const { contextKind, context, maxInput, maxOutput } = model.capabilities;

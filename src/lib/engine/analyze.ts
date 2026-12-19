@@ -76,6 +76,13 @@ function analyzeOne(workload: Workload, input: AnalysisInput, models: Map<string
     assumptions: exact ? ["Request-size cohorts are caller-confirmed."] : ["Token counts are averages and do not establish per-request fit."],
   };
 
+  if (input.caches?.some(({ hitPercent, writePercent }) =>
+    decimal(hitPercent).add(decimal(writePercent)).compare(decimal(100)) > 0)) {
+    const reason = failure("cache-allocation", "Cache read and write shares must sum to at most 100%.", "invalid-input");
+    return { ...result, status: "invalid-input", savingsStatus: "invalid-input", selected: null,
+      rejected: [{ lever: "cache", reason }], problems: [reason] };
+  }
+
   const { eligible, cheaper, alternatives, decisions } = compareCandidates([...models.values()], model, workload, input, cohorts, exact, baseline.monthlyCost);
   result.decisions = decisions;
   const existing = input.current?.kind === "observed" ? input.current.optimizations : [];
@@ -209,7 +216,7 @@ function analyzeOne(workload: Workload, input: AnalysisInput, models: Map<string
     result.savingsStatus = selected.provisional ? "conditional" : "positive";
   } else if (baseline.monthlyCost !== "0") {
     const missingCandidateData = decisions.some(({ reason }) =>
-      ["quality-unknown", "limits-unverified", "traffic-schedule"].includes(reason?.code ?? ""));
+      ["quality-unknown", "limits-unverified", "traffic-schedule", "capability-unverified"].includes(reason?.code ?? ""));
     if (result.opportunities.length || missingCandidateData) result.savingsStatus = "insufficient-information";
     else if (result.rejected.some(({ reason }) => reason.status === "unsupported-pricing") &&
       !result.rejected.some(({ reason }) => reason.code === "no-net-savings")) result.savingsStatus = "unsupported-pricing";
@@ -244,6 +251,8 @@ export function analyzeWorkloads(rawWorkloads: unknown, snapshot: Catalog, rawOp
   if (!parsed.success)
     return invalid(version, failure("workload-invalid", parsed.error.issues[0]?.message ?? "Invalid workload.", "invalid-input"));
   const ids = new Set(parsed.data.map(({ id }) => id));
+  if (!parsed.data.some(({ monthlyRequests }) => monthlyRequests > 0))
+    return invalid(version, failure("workload-volume", "Enter a positive monthly request count for at least one workload.", "invalid-input"));
   if (ids.size !== parsed.data.length)
     return invalid(version, failure("workload-volume", "Workload IDs must be unique.", "invalid-input"));
   if (!rawOptions || typeof rawOptions !== "object" || Array.isArray(rawOptions)
