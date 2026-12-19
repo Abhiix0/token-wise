@@ -42,3 +42,7 @@ Source: inspected eight-page Credex Web Development Intern Assignment, Round 1, 
 | Git history and submission | P00–P06 | Requires commits on at least five genuine calendar days in the six-day window, public repo, reachable deployment and one Google Form submission. |
 
 The catalog uses published API availability and does not attest account or region access. See [Pricing sources](PRICING_SOURCES.md) for the specific tier exceptions and currency and feature rules.
+
+## P02 acceptance details
+
+The schema version 2 engine supports quick and refined estimates, models batch from the workload percentage, requires the existing model in mixed routing, separates a fictional Meterline overlay from provider savings, and reports incomplete savings explicitly. Published DeepSeek and Groq coverage has two qualifying models each. Production account access, quote-only pricing and ambiguous cache terms remain outside the verified calculation scope. P03 reviewed input and AI extraction, P04 live results, P05 storage and email, and P06 deployment and submission remain pending.

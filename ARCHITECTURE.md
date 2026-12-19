@@ -39,3 +39,25 @@ The workload contract accepts bounded numbers without coercion. Up to 20 lines a
 ## Delivery roadmap
 
 P00 foundation and visual identity → P01 pricing intelligence and model catalog → P02 deterministic cost optimization engine → P03 workload configuration and AI intake → P04 results and recommendations integration → P05 persistence, email, public reports and security → P06 deployment, verification and submission.
+
+## P02 engine contract
+
+`analyzeWorkloads(rawWorkloads, catalogSnapshot, rawOptions)` validates the injected catalog and workloads and accepts optional refinements keyed by workload ID. The engine resolves traffic and prices in `pricing.ts` and `baseline.ts`, checks candidate quality, limits and capabilities in `eligibility.ts`, evaluates model and traffic allocations in `scenarios.ts`, prices cache and batch in `optimizations.ts`, and checks conservation and savings in `reconciliation.ts`. Zod validates the JSON-safe schema version 2 result. The engine has no React, database, HTTP, clock or LLM dependency.
+
+### Estimate and eligibility
+
+Quick mode accepts the eight assessment workload fields and a stable workload ID. Standard list pricing is the assumed baseline when current utilization is unknown. Length bands use a labeled homogeneous approximation, and average-only model fit stays provisional. Unknown peak/off-peak allocation yields two explicit schedule quotes without selecting a schedule. Missing billed reasoning counts yield visible-output estimates. A repeated prefix supplies eligible volume and never supplies a hit rate. Batch uses the stated eligible share and up to 24 hours by default. Cohort and route splits estimate a uniform allocation unless the supplied cohort data establishes the actual shape.
+
+Refined options support a standard or observed baseline, exact size cohorts or caller-confirmed homogeneous traffic, per-cohort periods, billed output confirmation, capability requirements, confirmed cache measurements and routing splits. Observed spend carries its evidence label and existing optimizations. Compare only like-for-like token charges. Projected plans use catalog conditions, and existing discounts or contracts require separate validation before migration. Taxes, tool fees, regional charges and other non-token items are outside the forecast.
+
+Evidence-backed task tiers gate alternatives independently of product tier. Lower-priced candidates rank by exact cost then model ID, up to three. A mixed route retains the current model for difficult traffic, can include an explicitly hypothetical share, and requires every alternate target to meet the same quality and capability gates and cost less at standard rates. The original model's established role does not require a new task-tier classification. Cache rates and batch rates stack only when verified for the same traffic. Otherwise the plans compete or use disjoint traffic.
+
+### Money, completeness and integration
+
+Native BigInt decimal arithmetic preserves finite USD values as strings. Each cost row prices one allocated request and token slice. The engine verifies request and token conservation, the cache partition and eligible-prefix bounds, and the sum of row charges plus storage. The waterfall prices real intermediate configurations and groups adjustments where standalone attribution would mislead. Monthly savings are the baseline minus selected provider cost, annual savings are twelve times monthly savings, and exact reduction is a ratio that is null when the baseline is zero. Display code can round the final values.
+
+The top-level and per-workload `status` fields describe pricing coverage and provisional estimates. `savingsStatus` distinguishes positive, evaluated zero, conditional, insufficient information, unsupported pricing and invalid input. A numeric zero alongside unresolved opportunities states the evaluated saving so far. `partialTotals` names the number of priced lines when some workloads lack a usable cost. `alternatives`, `scenarios`, `waterfall`, `opportunities`, `rejected`, assumptions and evidence IDs support a traceable result.
+
+`meterline.monthly` and `meterline.annual` expose baseline, selected provider cost and savings, eligible remaining spend, discount, final spend and combined savings. Omitted commitment options produce no simulation. The legacy `eligiblePercentOfStandardSpend` option remains accepted as an alias for the share of remaining spend. Provider totals and provider scenario ordering are independent of Meterline.
+
+P03 should supply reviewed workloads with stable catalog IDs, and submit optional refinements only when disclosed to or confirmed by the user. P04 should render the status and assumptions alongside each estimate and preserve source and row details for verification. A later server-authoritative report can re-run the same interface against the recorded catalog version.

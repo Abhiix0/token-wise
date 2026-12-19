@@ -29,14 +29,28 @@ Open http://localhost:3000. The preview requires no environment variables. For a
 1. App Router keeps informational screens server-rendered and supports fixed example routes and future public snapshots. Interactive editors use small client boundaries.
 2. Custom Ledger Glacier styles cost more design time than a template and give the four pages a consistent editorial layout.
 3. Self-hosted font packages add dependencies and keep font delivery independent of an external runtime service.
-4. A shared fixture keeps preview figures consistent. A separate versioned catalog supplies the current rates and model evidence for future calculations.
+4. A shared fixture keeps preview figures consistent. The deterministic engine consumes a versioned catalog of rates and model evidence.
 5. Native disclosures provide keyboard interaction with little JavaScript. The chart uses SVG with an equivalent HTML breakdown.
 
 ## Verification and submission
 
 See [TESTS.md](TESTS.md) for commands, [ARCHITECTURE.md](ARCHITECTURE.md) for implementation boundaries, and [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md) for submission status. Live deployment, final production screenshots, and a demo video are release work.
 
-P01 includes 18 models across six provider categories. [Pricing sources](PRICING_SOURCES.md) and [Model tiers](MODEL_TIERS.md) document coverage, eligibility and the limits of the evidence. Savings calculation is planned for P02.
+P02 exposes a standalone deterministic engine through `analyzeWorkloads(workloads, catalog, options)`. Catalog `2026-12-19.3` includes 18 models across six provider categories. Quick estimates use ordinary workload fields. Optional inputs refine billing, traffic and eligibility assumptions. Meterline is an explicitly hypothetical calculation on eligible remaining spend. The public results and report routes still use illustrative data. P03 intake and P04 live results integration are pending. [Pricing sources](PRICING_SOURCES.md) and [Model tiers](MODEL_TIERS.md) document coverage and evidence.
+
+Run the local verification gates with Node.js 22 or later.
+
+```sh
+npm ci
+npm run lint
+npm run type-check
+npm test
+node --experimental-strip-types scripts/catalog-docs.mjs --check
+npm run build
+npx playwright install chromium
+npm run test:browser
+git diff --check
+```
 
 ## P00 screenshots
 
