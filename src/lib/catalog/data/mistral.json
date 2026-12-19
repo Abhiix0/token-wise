@@ -7,7 +7,7 @@
     "name": "Mistral Large 4",
     "availability": "active",
     "productTier": "flagship",
-    "version": "2026-12-19.2",
+    "version": "2026-12-19.3",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "flat",
@@ -125,7 +125,7 @@
     "name": "Mistral Small 4",
     "availability": "active",
     "productTier": "balanced",
-    "version": "2026-12-19.2",
+    "version": "2026-12-19.3",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "flat",
@@ -235,7 +235,7 @@
     "name": "Ministral 3 (3B)",
     "availability": "active",
     "productTier": "economical",
-    "version": "2026-12-19.2",
+    "version": "2026-12-19.3",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "flat",

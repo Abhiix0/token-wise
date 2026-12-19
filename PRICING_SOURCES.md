@@ -6,13 +6,13 @@ On December 19, 2026, the official documents were inspected for current model ID
 
 All catalog prices preserve the source decimal precision. Where a provider documents a percentage instead of a separate rate table, the catalog records the exact decimal result of that source-backed factor, limited to the named service. This applies to Mistral and Groq batch rates and to Anthropic batch cache modifiers. The Groq model cards display cached input at two decimal places. Confirm effective billing precision and model-specific cache minimums before using those rates for a savings estimate.
 
-A request-level input distribution is needed for OpenAI and Claude Haiku length bands. Monthly averages alone cannot determine the band allocation. DeepSeek requires peak and off-peak usage and the provider's holiday calendar. Neither pricing mode can be calculated accurately from a P01 draft alone. Gemini Flash-Lite explicit cache modeling needs storage lifetime and volume. Other cache rates still require actual eligibility and a defensible hit/write assumption. Undocumented cache and batch compatibility blocks stacking.
+A request-level input distribution is needed for OpenAI and Claude Haiku length bands. Monthly averages alone cannot determine the band allocation. DeepSeek requires peak and off-peak usage and the provider's holiday calendar. P02 offers a labeled homogeneous approximation for length bands and separate all-unallocated-peak and all-unallocated-off-peak quotes for scheduled rates. Gemini Flash-Lite explicit cache modeling needs storage lifetime and volume. Other cache rates still require actual eligibility and a defensible hit/write assumption. Undocumented cache and batch compatibility blocks stacking.
 
 Scope is standard text inference and the explicitly cataloged processing variations. Regional premiums, priority or flex pricing, trial credits, taxes, contractual discounts, tool usage and non-text service charges are excluded. Reasoning tokens may be billed as output even when the user never sees them. Catalog entries flag the documented behavior and leave unverified limits or billing rules unknown. Meterline's assumed 20% discount belongs to a separate hypothetical scenario in P02.
 
 ## Coverage decisions
 
-P02 rechecked the pricing and model documentation on 2026-12-19. Snapshot `2026-12-19.2` retains the published rates and flags Groq's displayed cache prices as rounded for engine eligibility. The two-decimal model card rates and the generic 50% rule do not specify the same precision. Gemini Flash-Lite publishes storage prices, but the Developer API documents inspected did not establish the cache-creation billing rule sufficiently for inclusion in confirmed savings. Neither limitation affects standard text inference pricing. [Groq cached-input guidance](https://console.groq.com/docs/prompt-caching) · [Gemini Flash-Lite rates](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)
+P02 rechecked the pricing and model documentation on 2026-12-19. Snapshot `2026-12-19.3` adds exact-model task evidence and retains the cataloged rates and flags Groq's displayed cache prices as rounded for engine eligibility. The two-decimal model card rates and the generic 50% rule do not specify the same precision. Gemini Flash-Lite publishes storage prices, but the Developer API documents inspected did not establish the cache-creation billing rule sufficiently for inclusion in confirmed savings. Neither limitation affects standard text inference pricing. [Groq cached-input guidance](https://console.groq.com/docs/prompt-caching) · [Gemini Flash-Lite rates](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)
 
 DeepSeek documents two distinct available direct API models. The retired flash aliases point to the same replacement endpoint and are excluded. Groq publishes prices for two generally available production generative text models. Enterprise-only Llama rates are quote-based, and candidate preview endpoints and safety classifiers are outside this catalog. Together AI was assessed as an alternative. It publishes a broader model lineup, but Groq remains the chosen hosted provider and preserves two verified production choices. A hosted replacement would add another set of pricing and feature rules without creating a third direct DeepSeek model. [DeepSeek model documentation](https://api-docs.deepseek.com/quick_start/pricing/) · [Groq supported models](https://console.groq.com/docs/models) · [Together serverless catalog, inspected 2026-12-19](https://docs.together.ai/docs/serverless/models)
 
@@ -20,7 +20,7 @@ Mistral's current preview-only 5 Flash and Nano endpoints and deprecated Medium 
 
 <!-- Generated from validated catalog data -->
 
-Catalog **2026-12-19.2**. All token prices below use **USD per million tokens**, except where storage explicitly uses million token-hours.
+Catalog **2026-12-19.3**. All token prices below use **USD per million tokens**, except where storage explicitly uses million token-hours.
 
 ## OpenAI
 
@@ -501,5 +501,17 @@ Groq serves the model and bills usage. OpenAI develops the weights.
 - `openai-model-selection` · OpenAI · [OpenAI model selection guide](https://developers.openai.com/api/docs/guides/model-selection) · Checked 2026-12-19.
   Models: `gpt-6.1-terra`, `gpt-6-luna`.
   Claims: The guide recommends Terra for concise summaries and Luna for field extraction and routine triage. Limitations: Provider workload guidance. No production accuracy threshold is established.
+
+- `anthropic-haiku-chat` · Anthropic · [Prompting Claude Haiku 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5) · Checked 2026-12-19.
+  Models: `claude-haiku-5-5`.
+  Claims: The model-specific guidance recommends low effort for chat and simple high-volume requests. Limitations: Provider guidance for short, simple chat. It provides no measured multi-turn dialogue quality.
+
+- `anthropic-haiku-legal-summary` · Anthropic · [Legal summarization](https://platform.claude.com/docs/en/about-claude/use-case-guides/legal-summarization) · Checked 2026-12-19.
+  Models: `claude-haiku-5-5`.
+  Claims: The provider demonstrates document summarization with Haiku 5.5 and describes the length bands. Limitations: Demonstration on legal documents. No general summary fidelity benchmark.
+
+- `anthropic-sonnet-documents` · Anthropic · [Summarization with Claude](https://platform.claude.com/cookbook/capabilities-summarization-guide) · Checked 2026-12-19.
+  Models: `claude-sonnet-5-5`.
+  Claims: The cookbook invokes Sonnet 5.5 to extract relevant clauses from a given document for a query. Limitations: The published evaluation example uses older models. Only the exact-model demonstration supports this classification.
 
 <!-- End generated catalog data -->

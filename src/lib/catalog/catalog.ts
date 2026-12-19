@@ -8,7 +8,7 @@ import sources from "./data/sources.json";
 import { catalogSchema } from "./schema";
 
 export const catalog = catalogSchema.parse({
-  version: "2026-12-19.2",
+  version: "2026-12-19.3",
   models: [...openai, ...anthropic, ...google, ...mistral, ...deepseek, ...groq],
   sources,
 });

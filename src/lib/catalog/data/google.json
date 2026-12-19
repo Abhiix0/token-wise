@@ -7,7 +7,7 @@
     "name": "Gemini Carbon",
     "availability": "active",
     "productTier": "flagship",
-    "version": "2026-12-19.2",
+    "version": "2026-12-19.3",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "flat",
@@ -131,7 +131,7 @@
     "name": "Gemini Neon",
     "availability": "active",
     "productTier": "balanced",
-    "version": "2026-12-19.2",
+    "version": "2026-12-19.3",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "flat",
@@ -250,7 +250,7 @@
     "name": "Gemini 3.5 Flash-Lite",
     "availability": "active",
     "productTier": "economical",
-    "version": "2026-12-19.2",
+    "version": "2026-12-19.3",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "flat",
@@ -329,8 +329,13 @@
     },
     "quality": {
       "chat": {
-        "tier": "unknown",
-        "rationale": "Evidence for this model and task has not met the catalog threshold."
+        "tier": "economical",
+        "rationale": "Google recommends this model at minimal thinking for fast chat.",
+        "sources": [
+          "google-selection"
+        ],
+        "evidence": "documented-use-case",
+        "limitations": "Provider guidance concerns simple, latency-sensitive conversation. Validate multi-turn fidelity on representative transcripts."
       },
       "extraction": {
         "tier": "economical",

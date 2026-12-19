@@ -532,5 +532,41 @@
     ],
     "claims": "The guide recommends Terra for concise summaries and Luna for field extraction and routine triage.",
     "limitations": "Provider workload guidance. No production accuracy threshold is established."
+  },
+  {
+    "id": "anthropic-haiku-chat",
+    "provider": "anthropic",
+    "title": "Prompting Claude Haiku 5.5",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "claude-haiku-5-5"
+    ],
+    "claims": "The model-specific guidance recommends low effort for chat and simple high-volume requests.",
+    "limitations": "Provider guidance for short, simple chat. It provides no measured multi-turn dialogue quality."
+  },
+  {
+    "id": "anthropic-haiku-legal-summary",
+    "provider": "anthropic",
+    "title": "Legal summarization",
+    "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/legal-summarization",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "claude-haiku-5-5"
+    ],
+    "claims": "The provider demonstrates document summarization with Haiku 5.5 and describes the length bands.",
+    "limitations": "Demonstration on legal documents. No general summary fidelity benchmark."
+  },
+  {
+    "id": "anthropic-sonnet-documents",
+    "provider": "anthropic",
+    "title": "Summarization with Claude",
+    "url": "https://platform.claude.com/cookbook/capabilities-summarization-guide",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "claims": "The cookbook invokes Sonnet 5.5 to extract relevant clauses from a given document for a query.",
+    "limitations": "The published evaluation example uses older models. Only the exact-model demonstration supports this classification."
   }
 ]

@@ -16,11 +16,17 @@ The source register in [PRICING_SOURCES.md](PRICING_SOURCES.md) records verifica
 
 - **GPT-6.1 Terra** (`openai.gpt-6.1-terra`) — **capable**. Clear natural writing is a documented strength for ordinary conversational responses. Evidence type: documented-use-case. Provider description. No calibrated conversational benchmark used. [openai-models](https://developers.openai.com/api/docs/models).
 
+- **Claude Haiku 5.5** (`anthropic.claude-haiku-5-5`) — **economical**. Anthropic explicitly recommends this model at low effort for short, latency-sensitive chat. Evidence type: documented-use-case. Use the tier for simple dialogue. Test long turns, instruction retention and application-specific response quality. [anthropic-haiku-chat](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5).
+
+- **Gemini 3.5 Flash-Lite** (`google.gemini-3.5-flash-lite`) — **economical**. Google recommends this model at minimal thinking for fast chat. Evidence type: documented-use-case. Provider guidance concerns simple, latency-sensitive conversation. Validate multi-turn fidelity on representative transcripts. [google-selection](https://aistudio.google.com/docs/choosing-a-model).
+
 Other models have unknown quality for this task.
 
 ## Classification and extraction
 
 - **GPT-6 Luna** (`openai.gpt-6-luna`) — **economical**. The provider recommends Luna for bounded field extraction and routine triage. Evidence type: documented-use-case. Documented use case. Test schema fidelity and edge cases on representative inputs. [openai-model-selection](https://developers.openai.com/api/docs/guides/model-selection).
+
+- **Claude Sonnet 5.5** (`anthropic.claude-sonnet-5-5`) — **economical**. The worked example extracts relevant legal clauses from document text against a query. Evidence type: documented-use-case. No measured accuracy on a representative classification or structured extraction dataset. [anthropic-sonnet-documents](https://platform.claude.com/cookbook/capabilities-summarization-guide).
 
 - **Claude Haiku 5.5** (`anthropic.claude-haiku-5-5`) — **economical**. Anthropic targets high-volume classification and extraction with Haiku. Evidence type: documented-use-case. Provider use-case guidance. Accuracy must be checked on representative labeled documents. [anthropic-models](https://platform.claude.com/docs/en/models/overview).
 
@@ -33,6 +39,8 @@ Other models have unknown quality for this task.
 ## Summarization
 
 - **GPT-6.1 Terra** (`openai.gpt-6.1-terra`) — **capable**. OpenAI explicitly describes concise summarization as a Terra use case. Evidence type: documented-use-case. Provider guidance. Factual fidelity for long or specialized input needs separate validation. [openai-model-selection](https://developers.openai.com/api/docs/guides/model-selection).
+
+- **Claude Haiku 5.5** (`anthropic.claude-haiku-5-5`) — **economical**. Anthropic demonstrates the exact model in a document summarization workflow. Evidence type: documented-use-case. Provider example supports basic summarization. Evaluate omissions, fidelity and domain-specific requirements. [anthropic-haiku-legal-summary](https://platform.claude.com/docs/en/about-claude/use-case-guides/legal-summarization).
 
 - **Gemini 3.5 Flash-Lite** (`google.gemini-3.5-flash-lite`) — **economical**. Google recommends Flash-Lite for high-volume summarization. Evidence type: documented-use-case. Provider workload guidance. Long documents and factual fidelity need separate validation. [google-selection](https://aistudio.google.com/docs/choosing-a-model).
 
@@ -65,6 +73,8 @@ Other models have unknown quality for this task.
 Other models have unknown quality for this task.
 
 ## RAG and question answering
+
+- **Claude Sonnet 5.5** (`anthropic.claude-sonnet-5-5`) — **economical**. The exact model extracts query-relevant evidence from a supplied document in a provider RAG workflow. Evidence type: documented-use-case. Supports straightforward provided-context evidence retrieval. No exact-model benchmark for answer grounding, citation accuracy or abstention. [anthropic-sonnet-documents](https://platform.claude.com/cookbook/capabilities-summarization-guide).
 
 - **Ministral 3 (3B)** (`mistral.ministral-3-3b-25-12`) — **economical**. Developer documentation explicitly supports retrieval-grounded question answering. Evidence type: documented-use-case. Measure retrieval quality and groundedness together; the model card does not isolate either. [mistral-ministral-intended-use](https://legal.mistral.ai/documents/Ministral%203%20-%203B%20-%20Technical%20Documentation%20for%20Downstream%20Providers.pdf#page=6).
 

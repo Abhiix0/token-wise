@@ -7,7 +7,7 @@
     "name": "GPT-6.3 Astra",
     "availability": "active",
     "productTier": "flagship",
-    "version": "2026-12-19.2",
+    "version": "2026-12-19.3",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "input-banded",
@@ -182,7 +182,7 @@
     "name": "GPT-6.2 Sol",
     "availability": "active",
     "productTier": "balanced",
-    "version": "2026-12-19.2",
+    "version": "2026-12-19.3",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "input-banded",
@@ -361,7 +361,7 @@
     "name": "GPT-6.1 Terra",
     "availability": "active",
     "productTier": "additional",
-    "version": "2026-12-19.2",
+    "version": "2026-12-19.3",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "input-banded",
@@ -540,7 +540,7 @@
     "name": "GPT-6 Luna",
     "availability": "active",
     "productTier": "economical",
-    "version": "2026-12-19.2",
+    "version": "2026-12-19.3",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "input-banded",
