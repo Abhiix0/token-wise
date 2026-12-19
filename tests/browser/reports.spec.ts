@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 test.skip(!process.env.TOKENWISE_REPORTS_DB_TEST, "Requires the disposable PostgreSQL and PostgREST integration");
 
-const screenshots = process.env.TOKENWISE_P05_SCREENSHOTS;
+const screenshots = process.env.TOKENWISE_P06_SCREENSHOTS;
 
 async function screenshot(page: Page, filename: string) {
   if (screenshots) await page.screenshot({ path: join(screenshots, filename), fullPage: true });
@@ -50,17 +50,17 @@ test("anonymous save, social preview and consultation use real report persistenc
   expect((await page.request.post("/api/reports", { headers, data: { ...data, totals: { annualSavings: "999999" } } })).status()).toBe(422);
   expect((await page.request.post("/api/reports", { headers, data: { ...data, reviewed: { ...reviewed, catalogVersion: "obsolete" } } })).status()).toBe(409);
   expect((await page.request.post("/api/reports", { headers, data: { oversized: "x".repeat(70_000) } })).status()).toBe(413);
-  await screenshot(page, "p05-live-save.png");
+  await screenshot(page, "p06-live-save.png");
   const dialog = page.getByRole("dialog");
   await page.getByRole("button", { name: "Save report", exact: true }).click();
   const create = dialog.getByRole("button", { name: "Create public report" });
+  await screenshot(page, "p06-save-form.png");
   await create.click();
   await expect(create).toBeVisible();
-  await screenshot(page, "p05-save-form.png");
   await dialog.getByLabel("I agree to create a public report.").check();
   await create.click();
   await expect(dialog.getByRole("heading", { name: "Public report created" })).toBeFocused();
-  await screenshot(page, "p05-saved.png");
+  await screenshot(page, "p06-saved.png");
   const url = (await dialog.getByRole("link", { name: "Open public report" }).getAttribute("href"))!;
   expect(url).toMatch(/\/report\/[a-f0-9]{48}$/);
 
@@ -69,6 +69,8 @@ test("anonymous save, social preview and consultation use real report persistenc
     const publicPage = await visitor.newPage();
     expect((await publicPage.goto(url))?.status()).toBe(200);
     await expect(publicPage.getByText("$49,589.76", { exact: false }).first()).toBeVisible();
+    await publicPage.getByText("Calculation assumptions and evidence").click();
+    await expect(publicPage.getByText(/512 prefix tokens, 75% reads, 25% writes/)).toBeVisible();
     await expect(publicPage.locator('link[rel="canonical"]')).toHaveAttribute("href", url);
     await expect(publicPage.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
     await expect(publicPage.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
@@ -79,17 +81,17 @@ test("anonymous save, social preview and consultation use real report persistenc
     expect(image.headers()["content-type"]).toContain("image/png");
     const buffer = await image.body();
     expect([buffer.readUInt32BE(16), buffer.readUInt32BE(20)]).toEqual([1200, 630]);
-    if (screenshots) writeFileSync(join(screenshots, "p05-og.png"), buffer);
+    if (screenshots) writeFileSync(join(screenshots, "p06-og.png"), buffer);
     await publicPage.getByRole("button", { name: "Copy report link" }).click();
     await expect(publicPage.getByText("Report link copied.")).toBeVisible();
     expect(await publicPage.evaluate(() => navigator.clipboard.readText())).toBe(url);
-    await screenshot(publicPage, "p05-public-1440.png");
-    for (const width of [360, 390, 768, 1440]) {
+    await screenshot(publicPage, "p06-public-1440.png");
+    for (const width of [360, 390, 768, 1024, 1440]) {
       await publicPage.setViewportSize({ width, height: 900 });
       expect(await publicPage.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
     await publicPage.setViewportSize({ width: 360, height: 800 });
-    await screenshot(publicPage, "p05-public-360.png");
+    await screenshot(publicPage, "p06-public-360.png");
     expect((await publicPage.request.get(url.replace(/[a-f0-9]{48}$/, "0".repeat(48)))).status()).toBe(404);
   } finally {
     await visitor.close();
@@ -98,7 +100,7 @@ test("anonymous save, social preview and consultation use real report persistenc
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: "Save report", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "Request a Meterline consultation" }).click();
-  await screenshot(page, "p05-consultation.png");
+  await screenshot(page, "p06-consultation.png");
   await dialog.getByLabel("Email address").fill("consultation@example.invalid");
   await dialog.getByLabel("I agree to create a public report.").check();
   await dialog.getByLabel(/Record my explicit interest/).check();
@@ -117,11 +119,24 @@ test("email unavailability preserves the report and price-drop consent stays sep
   await dialog.getByLabel("Email address").fill("report@example.invalid");
   await dialog.getByLabel("Company (optional)").fill("Private Company Example");
   await dialog.getByLabel("I agree to create a public report.").check();
+  let committedUrl: string | undefined;
+  await page.route("**/api/reports", async (route) => {
+    const response = await route.fetch();
+    expect(response.ok()).toBe(true);
+    committedUrl = (await response.json()).url;
+    await route.abort();
+  }, { times: 1 });
   await dialog.getByRole("button", { name: "Create public report" }).click();
-  await expect(dialog.getByText("Email service is unavailable. Your public link is ready.")).toBeVisible();
+  await expect(dialog.getByText(/report could not be confirmed/)).toBeVisible();
+  expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toMatch(/report@example\.invalid|Private Company Example/);
+  await page.reload();
+  await page.getByRole("button", { name: "Save report", exact: true }).click();
+  await expect(dialog.getByRole("heading", { name: "Public report created" })).toBeVisible();
+  await expect(dialog.getByText("Email is pending. Your public link is ready.")).toBeVisible();
   const url = (await dialog.getByRole("link", { name: "Open public report" }).getAttribute("href"))!;
+  expect(url).toBe(committedUrl);
   await dialog.getByRole("button", { name: "Retry report email" }).click();
-  await expect(dialog.getByRole("button", { name: "Retry report email" })).toBeEnabled();
+  await expect(dialog.getByText("Email service is unavailable. Your public link is ready.")).toBeVisible();
   await expect(dialog.getByRole("link", { name: "Open public report" })).toHaveAttribute("href", url);
   const report = await page.request.get(url);
   expect(report.status()).toBe(200);
@@ -131,7 +146,7 @@ test("email unavailability preserves the report and price-drop consent stays sep
   await dialog.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Tell me when prices drop for my stack" }).click();
   await expect(dialog.getByLabel(/Record my interest in future price-drop notifications/)).not.toBeChecked();
-  await screenshot(page, "p05-price-drop.png");
+  await screenshot(page, "p06-price-drop.png");
   await dialog.getByLabel("Email address").fill("price-drop@example.invalid");
   await dialog.getByLabel("I agree to create a public report.").check();
   await dialog.getByLabel(/Record my interest in future price-drop notifications/).check();

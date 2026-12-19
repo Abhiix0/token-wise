@@ -10,7 +10,7 @@ export type IntakeLedger = {
 
 export function ingressFingerprint(request: Request, key: string) {
   // The ingress must overwrite this header. A standalone origin cannot authenticate it.
-  if (process.env.VERCEL !== "1") return null;
+  if (process.env.VERCEL !== "1" || (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production")) return null;
   const address = request.headers.get("x-vercel-forwarded-for")?.trim().toLowerCase();
   if (!address || address.includes("%") || !isIP(address)) return null;
   const canonical = isIP(address) === 6 ? new URL(`http://[${address}]`).hostname : address;

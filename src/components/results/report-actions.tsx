@@ -6,6 +6,7 @@ import type { FormEvent, MouseEvent } from "react";
 import type { AnalysisSnapshot } from "@/lib/domain/analysis-snapshot";
 import { deliveryState, reportReceipt } from "@/lib/domain/public-report";
 import type { ReportIntent, ReportReceipt } from "@/lib/domain/public-report";
+import { readRecovery, writeRecovery, type ReportRecovery } from "@/lib/results/report-recovery";
 import { conversionState } from "@/lib/results/presentation";
 import { ShareButton } from "@/components/report/share-button";
 
@@ -28,7 +29,8 @@ export function ReportActions({ snapshot, enabled }: { snapshot: AnalysisSnapsho
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const savedHeading = useRef<HTMLHeadingElement>(null);
-  const attempt = useRef<{ key: string; body: string } | null>(null);
+  const recovery = useRef<ReportRecovery | null>(null);
+  const analysisIdentity = snapshot.reviewed.catalogVersion + "/" + snapshot.analyzedAt;
   const [intent, setIntent] = useState<ReportIntent>("save-report");
   const [receipt, setReceipt] = useState<ReportReceipt | null>(null);
   const [emailRequested, setEmailRequested] = useState(false);
@@ -40,16 +42,44 @@ export function ReportActions({ snapshot, enabled }: { snapshot: AnalysisSnapsho
     if (receiptId) savedHeading.current?.focus();
   }, [receiptId]);
 
-  function openForm(event: MouseEvent<HTMLButtonElement>, action: ReportIntent) {
+  function remember(action: ReportIntent, value: ReportRecovery | null) {
+    recovery.current = value;
+    writeRecovery(window.sessionStorage, action, value);
+  }
+
+  async function openForm(event: MouseEvent<HTMLButtonElement>, action: ReportIntent) {
     trigger.current = event.currentTarget;
-    if (action !== intent) {
-      setIntent(action);
-      setReceipt(null);
-      setEmailRequested(false);
-      attempt.current = null;
-    }
+    const local = readRecovery(window.sessionStorage, action, analysisIdentity);
+    const previous = local ?? (action === intent ? recovery.current : null);
+    recovery.current = previous;
+    setIntent(action);
+    setReceipt(previous?.receipt ?? null);
+    if (action !== intent) setEmailRequested(false);
     setError("");
     dialog.current?.showModal();
+    if (!previous || previous.receipt) {
+      if (previous?.receipt) savedHeading.current?.focus();
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/reports/recover", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attempt: previous.attempt }), signal: AbortSignal.timeout(8_000),
+      });
+      if (!response.ok) throw new Error();
+      const result = await response.json();
+      if (result.status === "saved") {
+        const saved = reportReceipt.parse(result.receipt);
+        remember(action, { ...previous, receipt: saved });
+        setReceipt(saved);
+      } else if (result.status === "pending") {
+        setError("This report is still being saved. Reopen this form in a moment to check it.");
+      } else if (result.status === "missing") {
+        setError("No saved report was found. Re-enter any contact details to retry the same submission.");
+      }
+    } catch { setError("The previous save could not be checked. Reopen the form or retry with the same details."); }
+    finally { setBusy(false); }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -64,41 +94,47 @@ export function ReportActions({ snapshot, enabled }: { snapshot: AnalysisSnapsho
         spendBand: value("spend") || undefined, consent: fields.has("consent"),
       } } : {}),
     };
-    const serialized = JSON.stringify(body);
-    if (attempt.current?.body !== serialized) attempt.current = { key: crypto.randomUUID(), body: serialized };
+    const previous: ReportRecovery = recovery.current ?? { version: 1, analysis: analysisIdentity, attempt: crypto.randomUUID() };
+    remember(intent, previous);
     setBusy(true);
     setError("");
     try {
       const response = await fetch("/api/reports", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...body, attempt: attempt.current.key }), signal: AbortSignal.timeout(29_000),
+        body: JSON.stringify({ ...body, attempt: previous.attempt }), signal: AbortSignal.timeout(29_000),
       });
       const payload: unknown = await response.json();
       if (!response.ok) {
+        if (response.status === 422) remember(intent, null);
         setError(payload && typeof payload === "object" && "message" in payload && typeof payload.message === "string"
           ? payload.message : "Report saving is temporarily unavailable.");
         return;
       }
-      setReceipt(reportReceipt.parse(payload));
+      const saved = reportReceipt.parse(payload);
+      remember(intent, { ...previous, receipt: saved });
+      setReceipt(saved);
     } catch {
       setError("The report could not be confirmed. Retry with the same details to recover the same submission.");
     } finally { setBusy(false); }
   }
 
   async function retryEmail() {
-    if (!attempt.current || !receipt || busy) return;
+    const previous = recovery.current;
+    if (!previous || !receipt || busy) return;
     setBusy(true);
     setError("");
     try {
       const response = await fetch("/api/reports/email", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ attempt: attempt.current.key }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ attempt: previous.attempt }),
         signal: AbortSignal.timeout(29_000),
       });
       if (!response.ok) throw new Error("Email retry unavailable");
       const result: unknown = await response.json();
       if (!result || typeof result !== "object" || !("email" in result) || !("retryable" in result) || typeof result.retryable !== "boolean")
         throw new Error("Invalid delivery state");
-      setReceipt({ ...receipt, email: deliveryState.parse(result.email), retryable: result.retryable });
+      const updated = { ...receipt, email: deliveryState.parse(result.email), retryable: result.retryable };
+      remember(intent, { ...previous, receipt: updated });
+      setReceipt(updated);
     } catch {
       setError("Email status could not be confirmed. Your saved public link is unchanged.");
     } finally { setBusy(false); }

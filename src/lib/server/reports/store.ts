@@ -5,6 +5,7 @@ import { ingressFingerprint } from "../intake-ledger";
 
 const stamp = z.string().min(32).max(512);
 export function reportOrigin() {
+  if (process.env.VERCEL === "1" && process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") return null;
   try {
     const url = new URL(process.env.TOKENWISE_ORIGIN ?? "");
     if (url.origin !== process.env.TOKENWISE_ORIGIN ||
@@ -39,6 +40,10 @@ const saveReply = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("limited") }),
   z.strictObject({ status: z.literal("conflict") }),
 ]);
+const prepareReply = z.union([
+  saveReply.options[0].extend({ retryable: z.boolean() }),
+  z.strictObject({ status: z.enum(["allowed", "pending", "missing", "conflict", "limited"]) }),
+]);
 const claimReply = z.union([
   z.strictObject({ state: z.literal("claimed"), deliveryId: z.uuid(), publicId: publicIdSchema,
     recipient: z.email(), sender: z.string().max(320), url: z.url() }),
@@ -67,9 +72,8 @@ export function reportStore(send = fetch) {
   }
 
   return {
-    async reserve(attempt: string, fingerprint: string, digest: string) {
-      return z.enum(["allowed", "limited", "conflict"]).parse(
-        await rpc("reserve_tokenwise_report", { attempt_id: attempt, fingerprint, digest }));
+    async prepare(attempt: string, fingerprint: string, digest?: string) {
+      return prepareReply.parse(await rpc("prepare_tokenwise_report", { attempt_id: attempt, fingerprint, digest }));
     },
     async save(args: { attempt_id: string; digest: string; new_public_id: string;
       intent: string; contact: object | null; report_payload: object }) {

@@ -6,6 +6,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { Ripple } from "@/components/visuals/ripple";
 import { parseSnapshot } from "@/lib/domain/analysis-snapshot";
 import { analysisIsTemporary, clearAnalysis, readAnalysis, subscribeAnalysis } from "@/lib/results/session";
+import { partialSavingsKnown } from "@/lib/results/report-summary";
 import { conversionState, percentage, savingsKnown, usd } from "@/lib/results/presentation";
 import type { AnalysisResult } from "@/lib/domain/analysis";
 import { ReportActions } from "./report-actions";
@@ -56,8 +57,7 @@ export function LiveResults({ catalog, reportsEnabled }: { catalog: ResultCatalo
   const totals = analysis.totals ?? partial?.totals;
   const conditional = analysis.status === "conditional" || partial?.conditional;
   const known = totals && (partial
-    ? savingsKnown("conditional", totals.monthlySavings) || analysis.workloads.filter((line) => line.selected)
-      .every((line) => line.savingsStatus === "zero-evaluated")
+    ? partialSavingsKnown(partial, analysis.workloads)
     : savingsKnown(analysis.savingsStatus, totals.monthlySavings));
   const reduction = totals && !partial && known ? percentage(totals.reduction) : null;
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { analysisResultSchema } from "./analysis";
+import { analysisInputSchema } from "./analysis-input";
 import { workloadLimits, workloadSchema } from "./workload";
 
 const analysis = analysisResultSchema.shape;
@@ -35,7 +36,7 @@ const publicLine = z.strictObject({
   }).nullable(),
   alternatives: z.array(comparison).max(3), sourceIds,
 });
-export const publicReportSchema = z.strictObject({
+const versionOne = z.strictObject({
   version: z.literal(1), analysisVersion: z.literal("2"), catalogVersion: id,
   status: analysis.status, savingsStatus: analysis.savingsStatus, totals: analysis.totals,
   partial: analysis.partialTotals, waterfall: analysis.waterfall.max(8),
@@ -44,6 +45,30 @@ export const publicReportSchema = z.strictObject({
   models: z.record(id, z.strictObject({ name: id, provider: id, checkedAt: z.iso.date() })),
   sources: z.record(id, z.strictObject({ title: z.string().min(1).max(256), url: https, checkedAt: z.iso.date() })),
 });
+const inputs = analysisInputSchema.shape;
+const evidenceText = z.string().max(1500);
+const assumptions = z.strictObject({
+  repeatedPrefixPercent: workload.repeatedPrefixPercent,
+  batchEligiblePercent: workload.batchEligiblePercent,
+  batchDelayHours: inputs.batch.unwrap().shape.maxDelayHours.nullable(),
+  reasoningIncluded: z.boolean().nullable(),
+  requiredCapabilities: inputs.requiredCapabilities.unwrap(),
+  cacheProfiles: inputs.caches.unwrap(),
+  routingBasis: z.enum(["confirmed", "hypothetical", "unspecified"]).nullable(),
+  pricingNotes: z.array(evidenceText).max(12),
+  blockedLevers: z.array(line.rejected.element.pick({ lever: true }).extend({ reason: evidenceText })).max(12),
+});
+const evidence = z.strictObject({
+  modelId: id, tier: alternative.quality.shape.tier, basis: alternative.quality.shape.evidence,
+  rationale: evidenceText, limitations: evidenceText, migration: evidenceText, sourceIds,
+});
+export const publicReportV2Schema = versionOne.extend({
+  version: z.literal(2),
+  workloads: z.array(publicLine.extend({
+    assumptions, selectedEvidence: z.array(evidence).max(8),
+  })).min(1).max(workloadLimits.lines),
+});
+export const publicReportSchema = z.discriminatedUnion("version", [versionOne, publicReportV2Schema]);
 export const publicReportRecord = z.strictObject({ createdAt: z.iso.datetime(), payload: publicReportSchema });
 export type PublicReport = z.infer<typeof publicReportSchema>;
 export type PublicReportRecord = z.infer<typeof publicReportRecord>;

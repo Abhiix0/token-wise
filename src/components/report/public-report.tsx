@@ -41,7 +41,7 @@ export function PublicReportView({ report, url }: { report: PublicReportRecord; 
       {totals && <section className="comparison panel" aria-label="Monthly cost comparison">
         <div><strong>{usd(totals.baselineMonthly)}</strong><span>Current / mo</span></div>
         <div><strong>{usd(totals.optimizedMonthly)}</strong><span>Optimized provider / mo</span></div>
-        {summary.known && <div><strong>{usd(totals.monthlySavings)}</strong><span>Estimated provider savings / mo</span></div>}
+        {summary.known && <div><strong>{usd(totals.monthlySavings)}</strong><span>{payload.partial ? "Priced subset savings / mo" : "Estimated provider savings / mo"}</span></div>}
       </section>}
       {payload.totals && summary.known && <Waterfall current={payload.totals.baselineMonthly}
         optimized={payload.totals.optimizedMonthly} steps={payload.waterfall}/>}
@@ -56,8 +56,25 @@ export function PublicReportView({ report, url }: { report: PublicReportRecord; 
             <div><dt>Current cost / mo</dt><dd>{usd(line.baseline?.monthlyCost)}</dd></div>
             <div><dt>Selected provider cost / mo</dt><dd>{usd(line.selected?.monthlyCost)}</dd></div>
           </dl>
+          {"assumptions" in line && <details><summary>Calculation assumptions and evidence</summary>
+            <ul className="result-notes">
+              <li>{line.assumptions.repeatedPrefixPercent}% repeated prefix · {line.assumptions.batchEligiblePercent}% batch-eligible requests</li>
+              {line.assumptions.batchDelayHours !== null && <li>Maximum batch delay: {line.assumptions.batchDelayHours} hours</li>}
+              <li>Output tokens include reasoning: {line.assumptions.reasoningIncluded === null ? "Unconfirmed" : line.assumptions.reasoningIncluded ? "Yes" : "No"}</li>
+              {line.assumptions.requiredCapabilities.length > 0 && <li>Required capabilities: {line.assumptions.requiredCapabilities.map((capability) => capability === "structuredOutput" ? "structured output" : capability).join(", ")}</li>}
+              {line.assumptions.routingBasis && <li>Routing basis: {line.assumptions.routingBasis === "confirmed" ? "Validated for this workload" : line.assumptions.routingBasis}</li>}
+              {line.assumptions.cacheProfiles.map((profile, index) => <li key={index}>{modelName(profile.modelId)} cache: {profile.prefixTokens} prefix tokens, {profile.hitPercent}% reads, {profile.writePercent}% writes, {profile.ttlMinutes} minute retention{profile.storageTokenHours && `, ${profile.storageTokenHours} token-hours`}</li>)}
+              {line.assumptions.pricingNotes.map((note, index) => <li key={index}>{note}</li>)}
+              {line.assumptions.blockedLevers.map(({ lever, reason }, index) => <li key={index}>{leverNames[lever]}: {reason}</li>)}
+            </ul>
+            {line.selectedEvidence.map((evidence) => <div key={evidence.modelId}>
+              <h4>{modelName(evidence.modelId)} quality evidence</h4>
+              <p>{evidence.tier} · {evidence.basis === "published-evaluation" ? "Published evaluation" : "Documented use case"}</p>
+              <p>{evidence.rationale} {evidence.limitations}</p><p>{evidence.migration}</p>{links(evidence.sourceIds)}
+            </div>)}
+          </details>}
           {line.baseline && <p className="helper">{bases[line.baseline.basis]}</p>}
-          <p>{line.selected ? line.selected.levers.length ? line.selected.levers.map((lever) => leverNames[lever]).join(" + ") : "Current model retained" : "Provider pricing or eligibility could not be evaluated."}</p>
+          <p>{!line.baseline || !line.selected ? "Excluded from the priced subset. Provider pricing or eligibility could not be evaluated." : line.selected.levers.length ? line.selected.levers.map((lever) => leverNames[lever]).join(" + ") : "Current model retained"}</p>
           {line.selected?.provisional && <p className="result-notice">Conditional plan. Validate pricing assumptions and workload-specific quality before changing production traffic.</p>}
           {line.selected?.modelIds.length ? <p>Selected configuration · {line.selected.modelIds.map(modelName).join(", ")}</p> : null}
           {line.selected?.routing.length ? <ul className="result-notes">{line.selected.routing.map(({ modelId, share }) =>

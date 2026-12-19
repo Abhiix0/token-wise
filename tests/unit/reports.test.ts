@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { catalog } from "../../src/lib/catalog/catalog";
 import { publicIdSchema, publicReportSchema } from "../../src/lib/domain/public-report";
+import { publicSummary } from "../../src/lib/results/report-summary";
 import { emailContent, sendResend } from "../../src/lib/server/reports/email";
+import { reportOrigin } from "../../src/lib/server/reports/store";
+import { ingressFingerprint } from "../../src/lib/server/intake-ledger";
 import { projectReport, reportHandoff } from "../../src/lib/server/reports/project-report";
 
 const privateId = "contact@example.invalid";
@@ -36,8 +39,38 @@ describe("authoritative report projection", () => {
       ...options, current: { kind: "observed", monthlyUsd: "10000", optimizations: [], evidence: note },
     } } });
     expect(JSON.stringify(report)).not.toMatch(/contact@example\.invalid|Private Company Example|payroll note/);
-    expect(publicReportSchema.safeParse({ ...report, version: 2 }).success).toBe(false);
+    expect(publicReportSchema.safeParse({ ...report, version: 3 }).success).toBe(false);
     expect(publicReportSchema.safeParse({ ...report, email: privateId }).success).toBe(false);
+  });
+
+  it("preserves historical version one payloads and freezes version two assumptions", () => {
+    const { workloads, ...current } = project();
+    expect(current.version).toBe(2);
+    const historical = workloads.map((line) => {
+      if (!("assumptions" in line)) return line;
+      const { assumptions, selectedEvidence, ...legacy } = line;
+      expect(assumptions).toMatchObject({ repeatedPrefixPercent: 51.2, reasoningIncluded: true,
+        cacheProfiles: [{ hitPercent: 75, writePercent: 25, ttlMinutes: 5 }] });
+      expect(selectedEvidence[0]).toMatchObject({ modelId: "anthropic.claude-sonnet-5-5" });
+      return legacy;
+    });
+    expect(publicReportSchema.parse({ ...current, version: 1, workloads: historical }).totals).toEqual(current.totals);
+  });
+
+  it("uses priced-subset savings consistently across share summaries and new email bodies", () => {
+    const partial = project({ ...handoff, workloads: [workload,
+      { ...workload, id: "excluded", providerId: "deepseek", modelId: "deepseek.deepseek-flash" }] });
+    expect(partial.totals).toBeNull();
+    const summary = publicSummary(partial);
+    expect(summary).toMatchObject({ known: true, title: "$49,589.76 estimated annual savings on priced workloads" });
+    expect(summary.description).toContain("1 of 2 workloads priced");
+    const content = emailContent("https://example.invalid/report", { createdAt: "2026-12-19T00:00:00.000Z", payload: partial });
+    expect(content.text).toContain(summary.title);
+    expect(content.html).toContain("1 of 2 workloads priced");
+
+    const unknown = { ...partial, partial: { ...partial.partial!, totals: { ...partial.partial!.totals, monthlySavings: "0", annualSavings: "0" } },
+      workloads: partial.workloads.map((line) => ({ ...line, savingsStatus: "conditional" as const })) };
+    expect(publicSummary(unknown)).toMatchObject({ known: false, title: "Partial workload estimate" });
   });
 
   it("rejects recataloging, mismatch, malformed public IDs and client-supplied totals", () => {
@@ -84,4 +117,20 @@ describe("transactional delivery", () => {
     const send = vi.fn<typeof fetch>().mockRejectedValue(new Error("connection lost"));
     expect(await sendResend(input(), send)).toEqual({ outcome: "ambiguous", message_id: null, category: "network" });
   });
+});
+
+it("fails closed on Vercel previews and untrusted standalone ingress", () => {
+  const request = new Request("https://tokenwise.example/api/reports", { headers: { "x-vercel-forwarded-for": "192.0.2.1" } });
+  try {
+    vi.stubEnv("TOKENWISE_ORIGIN", "https://tokenwise.example");
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect(reportOrigin()).toBeNull();
+    expect(ingressFingerprint(request, "synthetic")).toBeNull();
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect(reportOrigin()).toBe("https://tokenwise.example");
+    expect(ingressFingerprint(request, "synthetic")).toMatch(/^[a-f0-9]{64}$/);
+    vi.stubEnv("VERCEL", "");
+    expect(ingressFingerprint(request, "synthetic")).toBeNull();
+  } finally { vi.unstubAllEnvs(); }
 });

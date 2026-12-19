@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { PublicReportRecord } from "../../domain/public-report";
+import { publicSummary } from "../../results/report-summary";
 import { savingsKnown, usd } from "../../results/presentation";
 import type { ReportStore } from "./store";
 
@@ -9,7 +10,9 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) =>
 
 export function emailContent(url: string, report: PublicReportRecord) {
   const { totals, status, partial, savingsStatus } = report.payload;
-  const summary = partial ? "This is a partial estimate covering the priced workloads."
+  const presentation = publicSummary(report.payload);
+  // Version 1 preserves the exact provider body of claims already issued before this release.
+  const summary = report.payload.version === 2 ? `${presentation.title}. ${presentation.description}` : partial ? "This is a partial estimate covering the priced workloads."
     : totals && savingsKnown(savingsStatus, totals.monthlySavings)
       ? `${status === "conditional" ? "Conditional estimate" : "Estimated provider savings"}: ${usd(totals.annualSavings)} per year.`
       : "Savings could not be quantified under the supplied assumptions.";

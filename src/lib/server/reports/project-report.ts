@@ -3,7 +3,7 @@ import { listActiveProviders } from "../../catalog/queries";
 import { analysisResultSchema } from "../../domain/analysis";
 import { withoutPrivateNotes } from "../../domain/analysis-snapshot";
 import { createHandoffSchema } from "../../domain/handoff";
-import { publicReportSchema } from "../../domain/public-report";
+import { publicReportV2Schema } from "../../domain/public-report";
 import { analyzeWorkloads } from "../../engine/analyze";
 import { routingShares } from "../../results/presentation";
 import { getModel } from "../../catalog/queries";
@@ -25,6 +25,12 @@ export function projectReport(reviewed: ReturnType<typeof reportHandoff.parse>) 
   const lines = workloads.map((workload) => {
     const line = byId.get(workload.id)!;
     const { baseline, selected } = line;
+    const input = options[workload.id];
+    const selectedEvidence = line.alternatives.filter(({ modelId }) => selected?.modelIds.includes(modelId)).map((item) => ({
+      modelId: item.modelId, tier: item.quality.tier, basis: item.quality.evidence,
+      rationale: item.quality.rationale, limitations: item.quality.limitations, migration: item.migration,
+      sourceIds: item.quality.sources,
+    }));
     const alternatives = line.alternatives.map((item) => {
       ids.add(item.modelId);
       for (const ref of [...item.pricingSourceIds, ...item.quality.sources]) refs.add(ref);
@@ -46,12 +52,22 @@ export function projectReport(reviewed: ReturnType<typeof reportHandoff.parse>) 
       selected: selected && { monthlyCost: selected.monthlyCost, monthlySavings: selected.monthlySavings,
         modelIds: selected.modelIds, levers: selected.levers, provisional: selected.provisional,
         routing: selected.levers.includes("routing") ? routingShares(selected) : [] },
-      alternatives, sourceIds,
+      alternatives, sourceIds, selectedEvidence,
+      assumptions: {
+        repeatedPrefixPercent: workload.repeatedPrefixPercent, batchEligiblePercent: workload.batchEligiblePercent,
+        batchDelayHours: input?.batch?.maxDelayHours ?? null, reasoningIncluded: input?.outputTokensIncludeReasoning ?? null,
+        requiredCapabilities: input?.requiredCapabilities ?? [],
+        cacheProfiles: (input?.caches ?? []).filter(({ modelId }) => selected?.levers.includes("cache") && selected.modelIds.includes(modelId)),
+        routingBasis: selected?.levers.includes("routing") ? input?.routing?.basis ?? "unspecified" : null,
+        pricingNotes: baseline?.limitations.slice(0, 12) ?? [],
+        blockedLevers: line.rejected.filter(({ lever }) => !selected?.levers.includes(lever)).slice(0, 12)
+          .map(({ lever, reason }) => ({ lever, reason: reason.message })),
+      },
     };
   });
 
-  const report = publicReportSchema.parse({
-    version: 1, analysisVersion: analysis.schemaVersion, catalogVersion: catalog.version,
+  const report = publicReportV2Schema.parse({
+    version: 2, analysisVersion: analysis.schemaVersion, catalogVersion: catalog.version,
     status: analysis.status, savingsStatus: analysis.savingsStatus, totals: analysis.totals,
     partial: analysis.partialTotals, waterfall: analysis.waterfall,
     meterline: analysis.meterline && { monthly: analysis.meterline.monthly, annual: analysis.meterline.annual },

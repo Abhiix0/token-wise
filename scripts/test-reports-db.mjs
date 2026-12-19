@@ -116,6 +116,44 @@ async function verifyDatabase() {
   console.log("PostgreSQL and PostgREST passed persistence, privacy, permissions, rollback, replay, concurrent admission and email claims.");
 }
 
+async function verifyRecovery() {
+  const historical = await sql("select public_id from report_private.reports where schema_version = 1 limit 1");
+  assert.deepEqual((await call("read_tokenwise_report", { public_key: historical })).payload, payload);
+  const args = { attempt_id: randomUUID(), fingerprint: hash(), digest: hash() };
+  const concurrent = await Promise.all(Array.from({ length: 6 }, () => call("prepare_tokenwise_report", args)));
+  assert.equal(concurrent.filter(({ status }) => status === "allowed").length, 1);
+  assert.equal(concurrent.filter(({ status }) => status === "pending").length, 5);
+  const save = submit(args);
+  save.report_payload = { ...payload, version: 2 };
+  const saved = await call("save_tokenwise_report", save);
+  const recover = { attempt_id: args.attempt_id, fingerprint: args.fingerprint };
+  assert.deepEqual(await call("prepare_tokenwise_report", recover),
+    { status: "saved", publicId: saved.publicId, email: "none", retryable: false });
+  assert.equal((await call("prepare_tokenwise_report", { ...args, digest: hash() })).status, "conflict");
+  assert.equal((await call("read_tokenwise_report", { public_key: saved.publicId })).payload.version, 2);
+  for (let index = 0; index < 4; index++)
+    assert.equal((await call("prepare_tokenwise_report", recover)).status, "saved");
+  assert.equal((await call("prepare_tokenwise_report", recover)).status, "limited");
+  assert.equal((await rpc("prepare_tokenwise_report", recover, token("anon"))).ok, false);
+  assert.equal((await rpc("reserve_tokenwise_report", args)).ok, false);
+
+  const email = { email: "release@example.invalid", consent: false, recipientHash: hash() };
+  const outbound = { attempt_id: randomUUID(), fingerprint: hash(), digest: hash() };
+  assert.equal((await call("prepare_tokenwise_report", outbound)).status, "allowed");
+  await call("save_tokenwise_report", submit(outbound, email));
+  await sql("insert into report_private.attempts select 'email-global',repeat('0',64),clock_timestamp() from generate_series(1,10)");
+  const claim = claimArgs(outbound.attempt_id);
+  assert.equal((await call("claim_tokenwise_email", claim)).state, "limited");
+  await sql("delete from report_private.attempts where bucket = 'email-global'");
+  const first = await call("claim_tokenwise_email", claim);
+  assert.equal(first.state, "claimed");
+  assert.equal(await call("settle_tokenwise_email", { delivery: first.deliveryId, claim: claim.lease_id,
+    outcome: "failed", message_id: null, category: "rejected" }), true);
+  assert.deepEqual(await call("claim_tokenwise_email", claim), { state: "failed", retryable: false });
+  assert.equal((await call("prepare_tokenwise_report", outbound)).retryable, false);
+  console.log("P06 PostgreSQL passed historical compatibility, atomic replay admission, bearer recovery and global email safeguards.");
+}
+
 async function verifyBrowser() {
   const env = { ...process.env, CI: "1", TOKENWISE_REPORTS_DB_TEST: "1", TOKENWISE_ORIGIN: "http://127.0.0.1:3100",
     REPORTS_LOCAL_RPC_ORIGIN: origin, REPORTS_LOCAL_RPC_JWT: service, REPORTS_IP_SECRET: hash(),
@@ -148,6 +186,10 @@ try {
   origin = "http://" + (await docker("port", gateway, "3000/tcp")).split(/\r?\n/)[0];
   await waitFor(async () => (await rpc("read_tokenwise_report", { public_key: "integration-probe" })).ok);
   await verifyDatabase();
+  await sql(readFileSync(new URL("../supabase/migrations/20261219224500_report_recovery.sql", import.meta.url), "utf8"));
+  await sql("notify pgrst, 'reload schema'");
+  await waitFor(async () => (await rpc("prepare_tokenwise_report", { attempt_id: randomUUID(), fingerprint: hash() })).ok);
+  await verifyRecovery();
   if (process.argv.includes("--browser")) await verifyBrowser();
 } finally {
   await docker("stop", gateway).catch(() => undefined);
