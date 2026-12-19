@@ -1,0 +1,343 @@
+[
+  {
+    "id": "google.gemini-4-carbon",
+    "provider": "google",
+    "developer": "Google DeepMind",
+    "apiId": "gemini-4-carbon",
+    "name": "Gemini Carbon",
+    "availability": "active",
+    "productTier": "flagship",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "flat",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "standard-text",
+      "conditions": "Gemini Developer API paid tier. Default text inference; output price includes thinking tokens.",
+      "sources": [
+        "google-carbon"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "all"
+          },
+          "input": "4",
+          "output": "20",
+          "cache": {
+            "read": "0.20",
+            "writes": []
+          },
+          "batch": {
+            "input": "2",
+            "output": "10",
+            "cachedInput": "0.10"
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1048576,
+      "maxInput": null,
+      "maxOutput": 65536,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "google-carbon",
+        "google-selection"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic",
+      "minimumPrefix": null,
+      "retention": "Implicit, best effort up to 24 hours; no retention guarantee.",
+      "writeBilling": "standard-input",
+      "restrictions": "Identical reusable prefix. No explicit caching on this model.",
+      "sources": [
+        "google-carbon",
+        "google-caching"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "supported",
+      "restrictions": "Separate batch cache rates apply to actual hits. Batch turnaround is a target.",
+      "sources": [
+        "google-carbon",
+        "google-batch"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Grounding, tools, free tier, flex, priority, Vertex AI, and long decode are excluded."
+    ]
+  },
+  {
+    "id": "google.gemini-4-neon",
+    "provider": "google",
+    "developer": "Google DeepMind",
+    "apiId": "gemini-4-neon",
+    "name": "Gemini Neon",
+    "availability": "active",
+    "productTier": "balanced",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "flat",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "standard-text",
+      "conditions": "Gemini Developer API paid tier. Default text inference; output price includes thinking tokens.",
+      "sources": [
+        "google-neon"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "all"
+          },
+          "input": "3",
+          "output": "15",
+          "cache": {
+            "read": "0.15",
+            "writes": []
+          },
+          "batch": {
+            "input": "1.50",
+            "output": "7.50",
+            "cachedInput": "0.075"
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1048576,
+      "maxInput": null,
+      "maxOutput": 65536,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "google-neon",
+        "google-selection"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic",
+      "minimumPrefix": null,
+      "retention": "Implicit, best effort up to 24 hours; no retention guarantee.",
+      "writeBilling": "standard-input",
+      "restrictions": "Identical reusable prefix. No explicit caching on this model.",
+      "sources": [
+        "google-neon",
+        "google-caching"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "supported",
+      "restrictions": "Separate batch cache rates apply to actual hits. Batch turnaround is a target.",
+      "sources": [
+        "google-neon",
+        "google-batch"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Grounding, tools, free tier, flex, priority, Vertex AI, and long decode are excluded."
+    ]
+  },
+  {
+    "id": "google.gemini-3.5-flash-lite",
+    "provider": "google",
+    "developer": "Google DeepMind",
+    "apiId": "gemini-3.5-flash-lite",
+    "name": "Gemini 3.5 Flash-Lite",
+    "availability": "active",
+    "productTier": "economical",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "flat",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "standard-text",
+      "conditions": "Gemini Developer API paid tier. Default text inference; output price includes thinking tokens.",
+      "sources": [
+        "google-flash-lite"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "all"
+          },
+          "input": "0.30",
+          "output": "2.50",
+          "cache": {
+            "read": "0.03",
+            "writes": [],
+            "storagePerMillionTokenHours": "1.00"
+          },
+          "batch": {
+            "input": "0.15",
+            "output": "1.25",
+            "cachedInput": "0.015",
+            "storagePerMillionTokenHours": "1.00"
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": null,
+      "maxInput": 1048576,
+      "maxOutput": 65536,
+      "contextKind": "separate",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "google-flash-lite",
+        "google-selection"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic-or-explicit",
+      "minimumPrefix": null,
+      "retention": "Explicit cache TTL is configurable; implicit hits are opportunistic.",
+      "writeBilling": "unknown",
+      "restrictions": "Explicit storage is charged per million token-hours. A cache read schedule alone cannot price explicit storage.",
+      "sources": [
+        "google-flash-lite",
+        "google-caching"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "supported",
+      "restrictions": "Separate batch cache rates apply to actual hits. Batch turnaround is a target.",
+      "sources": [
+        "google-flash-lite",
+        "google-batch"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Grounding, tools, free tier, flex, priority, Vertex AI, and long decode are excluded."
+    ]
+  }
+]

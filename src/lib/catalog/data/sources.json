@@ -1,0 +1,450 @@
+[
+  {
+    "id": "openai-pricing",
+    "provider": "openai",
+    "title": "OpenAI API pricing",
+    "url": "https://developers.openai.com/api/docs/pricing",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "gpt-6.1-terra",
+      "gpt-6-luna"
+    ],
+    "claims": "Standard and Batch input, output and cache rates for both input-length bands.",
+    "limitations": "Short rates apply through 272,000 input tokens. The entire request moves to Long rates above that threshold. Other processing tiers and tool fees excluded."
+  },
+  {
+    "id": "openai-models",
+    "provider": "openai",
+    "title": "OpenAI model comparison",
+    "url": "https://developers.openai.com/api/docs/models",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "gpt-6.1-terra",
+      "gpt-6-luna"
+    ],
+    "claims": "Current model IDs, context/output limits, model positioning and capabilities.",
+    "limitations": "Provider product positioning is task guidance. It is not independent comparative evaluation."
+  },
+  {
+    "id": "openai-caching",
+    "provider": "openai",
+    "title": "OpenAI prompt caching",
+    "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "gpt-6.1-terra",
+      "gpt-6-luna"
+    ],
+    "claims": "Minimum eligible prefix, cache breakpoint behavior, total write rates and lifetimes.",
+    "limitations": "Reuse is best effort. Model and endpoint affect eligible prefix and write options."
+  },
+  {
+    "id": "openai-batch",
+    "provider": "openai",
+    "title": "OpenAI Batch API",
+    "url": "https://developers.openai.com/api/docs/guides/batch",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "gpt-6.1-terra",
+      "gpt-6-luna"
+    ],
+    "claims": "Async batch eligibility and 24-hour expiration.",
+    "limitations": "Unfinished requests may expire."
+  },
+  {
+    "id": "openai-reasoning",
+    "provider": "openai",
+    "title": "OpenAI reasoning models",
+    "url": "https://developers.openai.com/api/docs/guides/reasoning",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "gpt-6.1-terra",
+      "gpt-6-luna"
+    ],
+    "claims": "Reasoning tokens count toward billed output and output limits.",
+    "limitations": "Visible text alone understates billed output."
+  },
+  {
+    "id": "anthropic-pricing",
+    "provider": "anthropic",
+    "title": "Claude API pricing",
+    "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "claude-fable-5-2",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+    ],
+    "claims": "Direct API standard, cache and batch rates, Haiku prompt threshold.",
+    "limitations": "Non-direct platforms, residency, fast mode and tool charges are outside the selected rates."
+  },
+  {
+    "id": "anthropic-models",
+    "provider": "anthropic",
+    "title": "Claude models overview",
+    "url": "https://platform.claude.com/docs/en/models/overview",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "claude-fable-5-2",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+    ],
+    "claims": "Current Claude API IDs, token limits, vision, tool use and use-case guidance.",
+    "limitations": "Use-case guidance comes from the supplier."
+  },
+  {
+    "id": "anthropic-caching",
+    "provider": "anthropic",
+    "title": "Claude prompt caching",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "claude-fable-5-2",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+    ],
+    "claims": "512-token cache minimums, 5-minute and 1-hour write rates and batch interaction.",
+    "limitations": "Batch hits are opportunistic. Breakpoint and TTL ordering rules apply."
+  },
+  {
+    "id": "anthropic-batch",
+    "provider": "anthropic",
+    "title": "Claude Message Batches",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "claude-fable-5-2",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+    ],
+    "claims": "Half-price Messages batches and batch expiry.",
+    "limitations": "Cache effectiveness can vary as batches process asynchronously."
+  },
+  {
+    "id": "anthropic-thinking",
+    "provider": "anthropic",
+    "title": "Claude thinking",
+    "url": "https://platform.claude.com/docs/en/about-claude/models/extended-thinking-models",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "claude-fable-5-2",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+    ],
+    "claims": "Thinking tokens are billed as output and count toward max_tokens.",
+    "limitations": "Prior thinking may contribute input tokens depending on model and API."
+  },
+  {
+    "id": "google-selection",
+    "provider": "google",
+    "title": "Gemini Developer API model selection",
+    "url": "https://aistudio.google.com/docs/choosing-a-model",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gemini-4-carbon",
+      "gemini-4-neon",
+      "gemini-3.5-flash-lite"
+    ],
+    "claims": "Current general-purpose lineup and documented task fit.",
+    "limitations": "Guidance and examples come from Google. No workload-specific parity established."
+  },
+  {
+    "id": "google-caching",
+    "provider": "google",
+    "title": "Gemini context caching",
+    "url": "https://aistudio.google.com/docs/caching",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gemini-4-carbon",
+      "gemini-4-neon",
+      "gemini-3.5-flash-lite"
+    ],
+    "claims": "Implicit cache rules and explicit cache storage behavior.",
+    "limitations": "Implicit cache retention and hits are best effort; explicit caching is model dependent."
+  },
+  {
+    "id": "google-batch",
+    "provider": "google",
+    "title": "Gemini Batch API",
+    "url": "https://aistudio.google.com/docs/batch-api",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gemini-4-carbon",
+      "gemini-4-neon",
+      "gemini-3.5-flash-lite"
+    ],
+    "claims": "Asynchronous batches and intended 24-hour turnaround.",
+    "limitations": "Target turnaround is not a guarantee."
+  },
+  {
+    "id": "google-carbon",
+    "provider": "google",
+    "title": "Gemini Carbon model, capabilities and pricing",
+    "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gemini-4-carbon"
+    ],
+    "claims": "Stable API ID, token limits, standard and batch rates, cached input and thinking-token billing.",
+    "limitations": "Gemini Developer API paid tier. Long decode, grounding, tool charges, priority and flex excluded."
+  },
+  {
+    "id": "google-neon",
+    "provider": "google",
+    "title": "Gemini Neon model, capabilities and pricing",
+    "url": "https://aistudio.google.com/docs/models/gemini-4-neon",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gemini-4-neon"
+    ],
+    "claims": "Stable API ID, token limits, standard and batch rates, cached input and thinking-token billing.",
+    "limitations": "Gemini Developer API paid tier. Long decode, grounding, tool charges, priority and flex excluded."
+  },
+  {
+    "id": "google-flash-lite",
+    "provider": "google",
+    "title": "Gemini 3.5 Flash-Lite model, capabilities and pricing",
+    "url": "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "claims": "Stable API ID, token limits, standard and batch rates, cached input and thinking-token billing.",
+    "limitations": "Gemini Developer API paid tier. Long decode, grounding, tool charges, priority and flex excluded."
+  },
+  {
+    "id": "mistral-pricing",
+    "provider": "mistral",
+    "title": "Mistral inference pricing",
+    "url": "https://docs.mistral.ai/inference/pricing",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "mistral-large-4-0",
+      "mistral-small-4-0-26-03",
+      "ministral-3-3b-25-12"
+    ],
+    "claims": "Global USD standard per-token prices and listed cached input rates.",
+    "limitations": "Regional inference, priority and non-token products excluded. A dash is not a zero rate."
+  },
+  {
+    "id": "mistral-caching",
+    "provider": "mistral",
+    "title": "Mistral prompt caching",
+    "url": "https://docs.mistral.ai/inference/conversations/advanced/prompt-caching",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "mistral-large-4-0",
+      "mistral-small-4-0-26-03",
+      "ministral-3-3b-25-12"
+    ],
+    "claims": "Exact shared prefix and prompt_cache_key; actual cached tokens billed separately.",
+    "limitations": "No reliable retention or per-model minimum established. Do not infer missing model rates."
+  },
+  {
+    "id": "mistral-batch",
+    "provider": "mistral",
+    "title": "Mistral Batch Processing",
+    "url": "https://docs.mistral.ai/inference/batch-processing",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "mistral-large-4-0",
+      "mistral-small-4-0-26-03",
+      "ministral-3-3b-25-12"
+    ],
+    "claims": "Documented asynchronous inference at half the synchronous rate.",
+    "limitations": "No verified cache/batch interaction for these entries."
+  },
+  {
+    "id": "mistral-batch-api",
+    "provider": "mistral",
+    "title": "Mistral Batch API reference",
+    "url": "https://docs.mistral.ai/api/endpoint/batch",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "mistral-large-4-0",
+      "mistral-small-4-0-26-03",
+      "ministral-3-3b-25-12"
+    ],
+    "claims": "Batch timeout defaults to 24 hours and can be configured between 1 and 168 hours.",
+    "limitations": "Timeout bounds execution. It does not guarantee completion."
+  },
+  {
+    "id": "mistral-large",
+    "provider": "mistral",
+    "title": "Mistral Large 4 model card",
+    "url": "https://docs.mistral.ai/models/mistral-large-4-0",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "mistral-large-4-0"
+    ],
+    "claims": "GA model ID, context, documented tasks, structured output, tools and batching.",
+    "limitations": "A separate maximum output limit was not established."
+  },
+  {
+    "id": "mistral-small",
+    "provider": "mistral",
+    "title": "Mistral Small 4 model card",
+    "url": "https://docs.mistral.ai/models/mistral-small-4-0-26-03",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "mistral-small-4-0-26-03"
+    ],
+    "claims": "GA model ID, context, documented tasks, structured output, tools and batching.",
+    "limitations": "A separate maximum output limit was not established."
+  },
+  {
+    "id": "mistral-ministral",
+    "provider": "mistral",
+    "title": "Ministral 3 (3B) model card",
+    "url": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "ministral-3-3b-25-12"
+    ],
+    "claims": "GA model ID, context, documented tasks, structured output, tools and batching.",
+    "limitations": "A separate maximum output limit was not established."
+  },
+  {
+    "id": "deepseek-pricing",
+    "provider": "deepseek",
+    "title": "DeepSeek API models and pricing",
+    "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "deepseek-v4-pro",
+      "deepseek-flash"
+    ],
+    "claims": "Current API IDs, supported capabilities and peak/off-peak cache hit, miss and output rates.",
+    "limitations": "Legacy aliases route to current models. Peak periods use a Chinese holiday calendar."
+  },
+  {
+    "id": "deepseek-model-api",
+    "provider": "deepseek",
+    "title": "DeepSeek List Models API",
+    "url": "https://api-docs.deepseek.com/api/list-models/",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "deepseek-v4-pro",
+      "deepseek-flash"
+    ],
+    "claims": "Model response distinguishes exact context and output limits from abbreviated marketing limits.",
+    "limitations": "Documentation advertises the contract. No API calls with credentials were performed."
+  },
+  {
+    "id": "deepseek-caching",
+    "provider": "deepseek",
+    "title": "DeepSeek context caching",
+    "url": "https://api-docs.deepseek.com/guides/kv_cache/",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "deepseek-v4-pro",
+      "deepseek-flash"
+    ],
+    "claims": "Automatic disk caching, persisted prefix units and best-effort retention.",
+    "limitations": "No fixed TTL or universal prefix size assumed."
+  },
+  {
+    "id": "groq-models",
+    "provider": "groq",
+    "title": "GroqCloud supported models",
+    "url": "https://console.groq.com/docs/models",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b"
+    ],
+    "claims": "Production classification, standard USD rates, context and maximum completion tokens.",
+    "limitations": "Other text models are preview or require enterprise pricing in the inspected list."
+  },
+  {
+    "id": "groq-caching",
+    "provider": "groq",
+    "title": "GroqCloud prompt caching",
+    "url": "https://console.groq.com/docs/prompt-caching",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b"
+    ],
+    "claims": "Automatic caching, model eligibility, generic discount and two-hour inactivity expiry.",
+    "limitations": "Generic 50% read guidance has more implied precision than the displayed model-card rates."
+  },
+  {
+    "id": "groq-batch",
+    "provider": "groq",
+    "title": "Groq Batch API",
+    "url": "https://console.groq.com/docs/batch",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b"
+    ],
+    "claims": "50% batch factor, supported models, 24-hour to seven-day window and explicit no-stacking rule.",
+    "limitations": "Limited to documented endpoints, no cache pricing in batch."
+  },
+  {
+    "id": "groq-gpt-oss-120",
+    "provider": "groq",
+    "title": "GroqCloud GPT-OSS 120B model card",
+    "url": "https://console.groq.com/docs/model/openai/gpt-oss-120b",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "openai/gpt-oss-120b"
+    ],
+    "claims": "Groq model-specific displayed input, cache and output rates; token limits and documented use cases.",
+    "limitations": "Cache rates shown to two decimal places. Treat them as published display rates and verify effective precision against billing before estimating."
+  },
+  {
+    "id": "groq-gpt-oss-20",
+    "provider": "groq",
+    "title": "GroqCloud GPT-OSS 20B model card",
+    "url": "https://console.groq.com/docs/model/openai/gpt-oss-20b",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "openai/gpt-oss-20b"
+    ],
+    "claims": "Groq model-specific displayed input, cache and output rates; token limits and documented use cases.",
+    "limitations": "Cache rates shown to two decimal places. Treat them as published display rates and verify effective precision against billing before estimating."
+  },
+  {
+    "id": "deepseek-output-usage",
+    "provider": "deepseek",
+    "title": "DeepSeek Responses API guide",
+    "url": "https://api-docs.deepseek.com/guides/responses_api/",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "deepseek-v4-pro",
+      "deepseek-flash"
+    ],
+    "claims": "The output-token usage breakdown includes reasoning tokens.",
+    "limitations": "Billing follows model pricing and usage; visible text alone does not measure output."
+  },
+  {
+    "id": "groq-reasoning",
+    "provider": "groq",
+    "title": "Groq reasoning guide",
+    "url": "https://console.groq.com/docs/reasoning",
+    "checkedAt": "2026-12-19",
+    "models": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b"
+    ],
+    "claims": "Groq counts reasoning as part of the token output for supported reasoning models.",
+    "limitations": "Reasoning effort affects usage. Use completion-token usage from the inference provider."
+  }
+]

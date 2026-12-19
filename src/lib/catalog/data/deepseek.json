@@ -1,0 +1,240 @@
+[
+  {
+    "id": "deepseek.deepseek-v4-pro",
+    "provider": "deepseek",
+    "developer": "DeepSeek",
+    "apiId": "deepseek-v4-pro",
+    "name": "DeepSeek V4 Pro",
+    "availability": "active",
+    "productTier": "flagship",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "scheduled",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "requires-traffic-schedule",
+      "conditions": "Peak is 01:00–04:00 and 06:00–10:00 UTC on weekdays excluding Chinese public holidays. Off-peak covers all other times. Traffic schedule is required.",
+      "sources": [
+        "deepseek-pricing"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "schedule",
+            "period": "peak"
+          },
+          "input": "1.32",
+          "output": "3.96",
+          "cache": {
+            "read": "0.044",
+            "writes": []
+          }
+        },
+        {
+          "condition": {
+            "kind": "schedule",
+            "period": "off-peak"
+          },
+          "input": "0.66",
+          "output": "1.98",
+          "cache": {
+            "read": "0.022",
+            "writes": []
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1048576,
+      "maxInput": null,
+      "maxOutput": 393216,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": false,
+      "tools": true,
+      "structuredOutput": null,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "JSON object mode and tool calls are documented. Strict structured output is not represented.",
+      "sources": [
+        "deepseek-pricing",
+        "deepseek-model-api",
+        "deepseek-output-usage"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic",
+      "minimumPrefix": null,
+      "retention": "Best effort; unused entries generally clear within hours to days.",
+      "writeBilling": "standard-input",
+      "restrictions": "A hit requires matching a persisted prefix unit. Cache miss and hit rates are time-dependent.",
+      "sources": [
+        "deepseek-pricing",
+        "deepseek-caching"
+      ]
+    },
+    "batch": {
+      "status": "unknown",
+      "reason": "No first-party batch rate or eligibility verified for the current direct API models.",
+      "sources": [
+        "deepseek-pricing"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Two distinct direct API models. Baseline and cache need peak/off-peak usage allocation."
+    ]
+  },
+  {
+    "id": "deepseek.deepseek-flash",
+    "provider": "deepseek",
+    "developer": "DeepSeek",
+    "apiId": "deepseek-flash",
+    "name": "DeepSeek V4.1 Flash",
+    "availability": "active",
+    "productTier": "economical",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "scheduled",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "requires-traffic-schedule",
+      "conditions": "Peak is 01:00–04:00 and 06:00–10:00 UTC on weekdays excluding Chinese public holidays. Off-peak covers all other times. Traffic schedule is required.",
+      "sources": [
+        "deepseek-pricing"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "schedule",
+            "period": "peak"
+          },
+          "input": "0.30",
+          "output": "1.20",
+          "cache": {
+            "read": "0.006",
+            "writes": []
+          }
+        },
+        {
+          "condition": {
+            "kind": "schedule",
+            "period": "off-peak"
+          },
+          "input": "0.15",
+          "output": "0.60",
+          "cache": {
+            "read": "0.003",
+            "writes": []
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1048576,
+      "maxInput": null,
+      "maxOutput": 393216,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": null,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "JSON object mode and tool calls are documented. Strict structured output is not represented.",
+      "sources": [
+        "deepseek-pricing",
+        "deepseek-model-api",
+        "deepseek-output-usage"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic",
+      "minimumPrefix": null,
+      "retention": "Best effort; unused entries generally clear within hours to days.",
+      "writeBilling": "standard-input",
+      "restrictions": "A hit requires matching a persisted prefix unit. Cache miss and hit rates are time-dependent.",
+      "sources": [
+        "deepseek-pricing",
+        "deepseek-caching"
+      ]
+    },
+    "batch": {
+      "status": "unknown",
+      "reason": "No first-party batch rate or eligibility verified for the current direct API models.",
+      "sources": [
+        "deepseek-pricing"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Two distinct direct API models. Baseline and cache need peak/off-peak usage allocation."
+    ]
+  }
+]

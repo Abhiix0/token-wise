@@ -1,0 +1,571 @@
+[
+  {
+    "id": "anthropic.claude-fable-5-2",
+    "provider": "anthropic",
+    "developer": "Anthropic",
+    "apiId": "claude-fable-5-2",
+    "name": "Claude Fable 5.2",
+    "availability": "active",
+    "productTier": "flagship",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "flat",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "standard-text",
+      "conditions": "Direct Claude API text tokens at standard processing speed.",
+      "sources": [
+        "anthropic-pricing"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "all"
+          },
+          "input": "8",
+          "output": "40",
+          "cache": {
+            "read": "0.20",
+            "writes": [
+              {
+                "ttlMinutes": 5,
+                "price": "10"
+              },
+              {
+                "ttlMinutes": 60,
+                "price": "16"
+              }
+            ]
+          },
+          "batch": {
+            "input": "4",
+            "output": "20",
+            "cachedInput": "0.10",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 5,
+                "price": "5"
+              },
+              {
+                "ttlMinutes": 60,
+                "price": "8"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1000000,
+      "maxInput": null,
+      "maxOutput": 128000,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "anthropic-models",
+        "anthropic-thinking"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic-or-explicit",
+      "minimumPrefix": 512,
+      "retention": "Five minutes by default or one hour when requested.",
+      "writeBilling": "priced",
+      "restrictions": "Matching content through cache breakpoint required. TTL order matters when mixed.",
+      "sources": [
+        "anthropic-caching",
+        "anthropic-pricing"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "supported",
+      "restrictions": "Batch cache rates are the direct API read and write rates multiplied by the documented 0.5 batch factor. Cache hits depend on timing.",
+      "sources": [
+        "anthropic-batch",
+        "anthropic-pricing",
+        "anthropic-caching"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Tool use, data residency, fast mode, and beta extended batch output are excluded."
+    ]
+  },
+  {
+    "id": "anthropic.claude-opus-5-5",
+    "provider": "anthropic",
+    "developer": "Anthropic",
+    "apiId": "claude-opus-5-5",
+    "name": "Claude Opus 5.5",
+    "availability": "active",
+    "productTier": "additional",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "flat",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "standard-text",
+      "conditions": "Direct Claude API text tokens at standard processing speed.",
+      "sources": [
+        "anthropic-pricing"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "all"
+          },
+          "input": "4",
+          "output": "20",
+          "cache": {
+            "read": "0.20",
+            "writes": [
+              {
+                "ttlMinutes": 5,
+                "price": "5"
+              },
+              {
+                "ttlMinutes": 60,
+                "price": "8"
+              }
+            ]
+          },
+          "batch": {
+            "input": "2",
+            "output": "10",
+            "cachedInput": "0.10",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 5,
+                "price": "2.50"
+              },
+              {
+                "ttlMinutes": 60,
+                "price": "4"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1000000,
+      "maxInput": null,
+      "maxOutput": 128000,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "anthropic-models",
+        "anthropic-thinking"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic-or-explicit",
+      "minimumPrefix": 512,
+      "retention": "Five minutes by default or one hour when requested.",
+      "writeBilling": "priced",
+      "restrictions": "Matching content through cache breakpoint required. TTL order matters when mixed.",
+      "sources": [
+        "anthropic-caching",
+        "anthropic-pricing"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "supported",
+      "restrictions": "Batch cache rates are the direct API read and write rates multiplied by the documented 0.5 batch factor. Cache hits depend on timing.",
+      "sources": [
+        "anthropic-batch",
+        "anthropic-pricing",
+        "anthropic-caching"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Tool use, data residency, fast mode, and beta extended batch output are excluded."
+    ]
+  },
+  {
+    "id": "anthropic.claude-sonnet-5-5",
+    "provider": "anthropic",
+    "developer": "Anthropic",
+    "apiId": "claude-sonnet-5-5",
+    "name": "Claude Sonnet 5.5",
+    "availability": "active",
+    "productTier": "balanced",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "flat",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "standard-text",
+      "conditions": "Direct Claude API text tokens at standard processing speed.",
+      "sources": [
+        "anthropic-pricing"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "all"
+          },
+          "input": "2",
+          "output": "10",
+          "cache": {
+            "read": "0.10",
+            "writes": [
+              {
+                "ttlMinutes": 5,
+                "price": "2.50"
+              },
+              {
+                "ttlMinutes": 60,
+                "price": "4"
+              }
+            ]
+          },
+          "batch": {
+            "input": "1",
+            "output": "5",
+            "cachedInput": "0.05",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 5,
+                "price": "1.25"
+              },
+              {
+                "ttlMinutes": 60,
+                "price": "2"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1000000,
+      "maxInput": null,
+      "maxOutput": 128000,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "anthropic-models",
+        "anthropic-thinking"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic-or-explicit",
+      "minimumPrefix": 512,
+      "retention": "Five minutes by default or one hour when requested.",
+      "writeBilling": "priced",
+      "restrictions": "Matching content through cache breakpoint required. TTL order matters when mixed.",
+      "sources": [
+        "anthropic-caching",
+        "anthropic-pricing"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "supported",
+      "restrictions": "Batch cache rates are the direct API read and write rates multiplied by the documented 0.5 batch factor. Cache hits depend on timing.",
+      "sources": [
+        "anthropic-batch",
+        "anthropic-pricing",
+        "anthropic-caching"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Tool use, data residency, fast mode, and beta extended batch output are excluded."
+    ]
+  },
+  {
+    "id": "anthropic.claude-haiku-5-5",
+    "provider": "anthropic",
+    "developer": "Anthropic",
+    "apiId": "claude-haiku-5-5",
+    "name": "Claude Haiku 5.5",
+    "availability": "active",
+    "productTier": "economical",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "input-banded",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "requires-request-level-input",
+      "conditions": "All input tokens, including cache reads and writes, determine the whole-request band at 100,000 tokens. Request-level lengths are required.",
+      "sources": [
+        "anthropic-pricing"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "input-at-most",
+            "tokens": 100000
+          },
+          "input": "0.10",
+          "output": "0.50",
+          "cache": {
+            "read": "0.01",
+            "writes": [
+              {
+                "ttlMinutes": 5,
+                "price": "0.125"
+              },
+              {
+                "ttlMinutes": 60,
+                "price": "0.20"
+              }
+            ]
+          },
+          "batch": {
+            "input": "0.05",
+            "output": "0.25",
+            "cachedInput": "0.005",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 5,
+                "price": "0.0625"
+              },
+              {
+                "ttlMinutes": 60,
+                "price": "0.10"
+              }
+            ]
+          }
+        },
+        {
+          "condition": {
+            "kind": "input-over",
+            "tokens": 100000
+          },
+          "input": "0.50",
+          "output": "2.50",
+          "cache": {
+            "read": "0.05",
+            "writes": [
+              {
+                "ttlMinutes": 5,
+                "price": "0.625"
+              },
+              {
+                "ttlMinutes": 60,
+                "price": "1"
+              }
+            ]
+          },
+          "batch": {
+            "input": "0.25",
+            "output": "1.25",
+            "cachedInput": "0.025",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 5,
+                "price": "0.3125"
+              },
+              {
+                "ttlMinutes": 60,
+                "price": "0.50"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1000000,
+      "maxInput": null,
+      "maxOutput": 128000,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "anthropic-models",
+        "anthropic-thinking"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic-or-explicit",
+      "minimumPrefix": 512,
+      "retention": "Five minutes by default or one hour when requested.",
+      "writeBilling": "priced",
+      "restrictions": "Matching content through cache breakpoint required. TTL order matters when mixed.",
+      "sources": [
+        "anthropic-caching",
+        "anthropic-pricing"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "supported",
+      "restrictions": "Batch cache rates are the direct API read and write rates multiplied by the documented 0.5 batch factor. Cache hits depend on timing.",
+      "sources": [
+        "anthropic-batch",
+        "anthropic-pricing",
+        "anthropic-caching"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Tool use, data residency, fast mode, and beta extended batch output are excluded."
+    ]
+  }
+]

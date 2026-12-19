@@ -1,0 +1,678 @@
+[
+  {
+    "id": "openai.gpt-6.3-astra",
+    "provider": "openai",
+    "developer": "OpenAI",
+    "apiId": "gpt-6.3-astra",
+    "name": "GPT-6.3 Astra",
+    "availability": "active",
+    "productTier": "flagship",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "input-banded",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "requires-request-level-input",
+      "conditions": "Rates apply to the whole request according to total input tokens, including cache reads. Request-level input lengths are required.",
+      "sources": [
+        "openai-pricing"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "input-at-most",
+            "tokens": 272000
+          },
+          "input": "8",
+          "output": "40",
+          "cache": {
+            "read": "0.40",
+            "writes": [
+              {
+                "ttlMinutes": 30,
+                "price": "10"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "20"
+              }
+            ]
+          },
+          "batch": {
+            "input": "4",
+            "output": "20",
+            "cachedInput": "0.20",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 30,
+                "price": "5"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "10"
+              }
+            ]
+          }
+        },
+        {
+          "condition": {
+            "kind": "input-over",
+            "tokens": 272000
+          },
+          "input": "16",
+          "output": "60",
+          "cache": {
+            "read": "0.80",
+            "writes": [
+              {
+                "ttlMinutes": 30,
+                "price": "20"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "40"
+              }
+            ]
+          },
+          "batch": {
+            "input": "8",
+            "output": "30",
+            "cachedInput": "0.40",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 30,
+                "price": "10"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "20"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1050000,
+      "maxInput": null,
+      "maxOutput": 128000,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "openai-models",
+        "openai-reasoning"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic-or-explicit",
+      "minimumPrefix": 1024,
+      "retention": "30-minute default and 12-hour minimum in Responses API.",
+      "writeBilling": "priced",
+      "restrictions": "Exact prefix, subject to breakpoint and endpoint rules. Write prices replace ordinary input rates.",
+      "sources": [
+        "openai-pricing",
+        "openai-caching"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "supported",
+      "restrictions": "Use the published batch-specific input, output, and cache rates. Batch jobs can expire.",
+      "sources": [
+        "openai-pricing",
+        "openai-batch"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Fast, Ultrafast, Flex, background processing, regional premiums, tools and image/audio generation are outside this snapshot."
+    ]
+  },
+  {
+    "id": "openai.gpt-6.2-sol",
+    "provider": "openai",
+    "developer": "OpenAI",
+    "apiId": "gpt-6.2-sol",
+    "name": "GPT-6.2 Sol",
+    "availability": "active",
+    "productTier": "balanced",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "input-banded",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "requires-request-level-input",
+      "conditions": "Rates apply to the whole request according to total input tokens, including cache reads. Request-level input lengths are required.",
+      "sources": [
+        "openai-pricing"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "input-at-most",
+            "tokens": 272000
+          },
+          "input": "2",
+          "output": "10",
+          "cache": {
+            "read": "0.10",
+            "writes": [
+              {
+                "ttlMinutes": 30,
+                "price": "2.50"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "5"
+              }
+            ]
+          },
+          "batch": {
+            "input": "1",
+            "output": "5",
+            "cachedInput": "0.05",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 30,
+                "price": "1.25"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "2.50"
+              }
+            ]
+          }
+        },
+        {
+          "condition": {
+            "kind": "input-over",
+            "tokens": 272000
+          },
+          "input": "4",
+          "output": "15",
+          "cache": {
+            "read": "0.20",
+            "writes": [
+              {
+                "ttlMinutes": 30,
+                "price": "5"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "10"
+              }
+            ]
+          },
+          "batch": {
+            "input": "2",
+            "output": "7.50",
+            "cachedInput": "0.10",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 30,
+                "price": "2.50"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "5"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1050000,
+      "maxInput": null,
+      "maxOutput": 128000,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "openai-models",
+        "openai-reasoning"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic-or-explicit",
+      "minimumPrefix": 1024,
+      "retention": "30-minute default and 12-hour minimum in Responses API.",
+      "writeBilling": "priced",
+      "restrictions": "Exact prefix, subject to breakpoint and endpoint rules. Write prices replace ordinary input rates.",
+      "sources": [
+        "openai-pricing",
+        "openai-caching"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "supported",
+      "restrictions": "Use the published batch-specific input, output, and cache rates. Batch jobs can expire.",
+      "sources": [
+        "openai-pricing",
+        "openai-batch"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Fast, Ultrafast, Flex, background processing, regional premiums, tools and image/audio generation are outside this snapshot."
+    ]
+  },
+  {
+    "id": "openai.gpt-6.1-terra",
+    "provider": "openai",
+    "developer": "OpenAI",
+    "apiId": "gpt-6.1-terra",
+    "name": "GPT-6.1 Terra",
+    "availability": "active",
+    "productTier": "additional",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "input-banded",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "requires-request-level-input",
+      "conditions": "Rates apply to the whole request according to total input tokens, including cache reads. Request-level input lengths are required.",
+      "sources": [
+        "openai-pricing"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "input-at-most",
+            "tokens": 272000
+          },
+          "input": "1",
+          "output": "5",
+          "cache": {
+            "read": "0.05",
+            "writes": [
+              {
+                "ttlMinutes": 30,
+                "price": "1.25"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "2.50"
+              }
+            ]
+          },
+          "batch": {
+            "input": "0.50",
+            "output": "2.50",
+            "cachedInput": "0.025",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 30,
+                "price": "0.625"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "1.25"
+              }
+            ]
+          }
+        },
+        {
+          "condition": {
+            "kind": "input-over",
+            "tokens": 272000
+          },
+          "input": "2",
+          "output": "7.50",
+          "cache": {
+            "read": "0.10",
+            "writes": [
+              {
+                "ttlMinutes": 30,
+                "price": "2.50"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "5"
+              }
+            ]
+          },
+          "batch": {
+            "input": "1",
+            "output": "3.75",
+            "cachedInput": "0.05",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 30,
+                "price": "1.25"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "2.50"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1050000,
+      "maxInput": null,
+      "maxOutput": 128000,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "openai-models",
+        "openai-reasoning"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic-or-explicit",
+      "minimumPrefix": 1024,
+      "retention": "30-minute default and 12-hour minimum in Responses API.",
+      "writeBilling": "priced",
+      "restrictions": "Exact prefix, subject to breakpoint and endpoint rules. Write prices replace ordinary input rates.",
+      "sources": [
+        "openai-pricing",
+        "openai-caching"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "supported",
+      "restrictions": "Use the published batch-specific input, output, and cache rates. Batch jobs can expire.",
+      "sources": [
+        "openai-pricing",
+        "openai-batch"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Fast, Ultrafast, Flex, background processing, regional premiums, tools and image/audio generation are outside this snapshot."
+    ]
+  },
+  {
+    "id": "openai.gpt-6-luna",
+    "provider": "openai",
+    "developer": "OpenAI",
+    "apiId": "gpt-6-luna",
+    "name": "GPT-6 Luna",
+    "availability": "active",
+    "productTier": "economical",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "input-banded",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "requires-request-level-input",
+      "conditions": "Rates apply to the whole request according to total input tokens, including cache reads. Request-level input lengths are required.",
+      "sources": [
+        "openai-pricing"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "input-at-most",
+            "tokens": 272000
+          },
+          "input": "0.10",
+          "output": "0.50",
+          "cache": {
+            "read": "0.01",
+            "writes": [
+              {
+                "ttlMinutes": 30,
+                "price": "0.125"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "0.25"
+              }
+            ]
+          },
+          "batch": {
+            "input": "0.05",
+            "output": "0.25",
+            "cachedInput": "0.005",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 30,
+                "price": "0.0625"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "0.125"
+              }
+            ]
+          }
+        },
+        {
+          "condition": {
+            "kind": "input-over",
+            "tokens": 272000
+          },
+          "input": "0.20",
+          "output": "0.75",
+          "cache": {
+            "read": "0.02",
+            "writes": [
+              {
+                "ttlMinutes": 30,
+                "price": "0.25"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "0.50"
+              }
+            ]
+          },
+          "batch": {
+            "input": "0.10",
+            "output": "0.375",
+            "cachedInput": "0.01",
+            "cacheWrites": [
+              {
+                "ttlMinutes": 30,
+                "price": "0.125"
+              },
+              {
+                "ttlMinutes": 720,
+                "price": "0.25"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1050000,
+      "maxInput": null,
+      "maxOutput": 128000,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "openai-models",
+        "openai-reasoning"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic-or-explicit",
+      "minimumPrefix": 1024,
+      "retention": "30-minute default and 12-hour minimum in Responses API.",
+      "writeBilling": "priced",
+      "restrictions": "Exact prefix, subject to breakpoint and endpoint rules. Write prices replace ordinary input rates.",
+      "sources": [
+        "openai-pricing",
+        "openai-caching"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "supported",
+      "restrictions": "Use the published batch-specific input, output, and cache rates. Batch jobs can expire.",
+      "sources": [
+        "openai-pricing",
+        "openai-batch"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Fast, Ultrafast, Flex, background processing, regional premiums, tools and image/audio generation are outside this snapshot."
+    ]
+  }
+]

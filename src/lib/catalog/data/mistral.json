@@ -1,0 +1,325 @@
+[
+  {
+    "id": "mistral.mistral-large-4-0",
+    "provider": "mistral",
+    "developer": "Mistral AI",
+    "apiId": "mistral-large-4-0",
+    "name": "Mistral Large 4",
+    "availability": "active",
+    "productTier": "flagship",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "flat",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "standard-text",
+      "conditions": "Global USD text inference. Batch text rates use the documented 50% factor.",
+      "sources": [
+        "mistral-pricing",
+        "mistral-batch"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "all"
+          },
+          "input": "0.70",
+          "output": "2.10",
+          "cache": {
+            "read": "0.07",
+            "writes": []
+          },
+          "batch": {
+            "input": "0.35",
+            "output": "1.05"
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 1000000,
+      "maxInput": null,
+      "maxOutput": null,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "unknown",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "mistral-large"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic",
+      "minimumPrefix": null,
+      "retention": "No documented retention guarantee in the inspected guide.",
+      "writeBilling": "standard-input",
+      "restrictions": "Match a reusable prefix and supply a stable routing key. No write surcharge is listed.",
+      "sources": [
+        "mistral-pricing",
+        "mistral-caching"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "unknown",
+      "restrictions": "24 hours is the default timeout. No combined cache discount is assumed.",
+      "sources": [
+        "mistral-large",
+        "mistral-batch",
+        "mistral-batch-api"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Regional premiums, non-text inference and reasoning-token detail are excluded."
+    ]
+  },
+  {
+    "id": "mistral.mistral-small-4-0-26-03",
+    "provider": "mistral",
+    "developer": "Mistral AI",
+    "apiId": "mistral-small-4-0-26-03",
+    "name": "Mistral Small 4",
+    "availability": "active",
+    "productTier": "balanced",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "flat",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "standard-text",
+      "conditions": "Global USD text inference. Batch text rates use the documented 50% factor.",
+      "sources": [
+        "mistral-pricing",
+        "mistral-batch"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "all"
+          },
+          "input": "0.15",
+          "output": "0.60",
+          "batch": {
+            "input": "0.075",
+            "output": "0.30"
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 256000,
+      "maxInput": null,
+      "maxOutput": null,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "unknown",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "mistral-small"
+      ]
+    },
+    "caching": {
+      "status": "unknown",
+      "reason": "Current global pricing lists no verified cached input rate for this model.",
+      "sources": [
+        "mistral-pricing",
+        "mistral-caching"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "unknown",
+      "restrictions": "24 hours is the default timeout. No combined cache discount is assumed.",
+      "sources": [
+        "mistral-small",
+        "mistral-batch",
+        "mistral-batch-api"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Regional premiums, non-text inference and reasoning-token detail are excluded."
+    ]
+  },
+  {
+    "id": "mistral.ministral-3-3b-25-12",
+    "provider": "mistral",
+    "developer": "Mistral AI",
+    "apiId": "ministral-3-3b-25-12",
+    "name": "Ministral 3 (3B)",
+    "availability": "active",
+    "productTier": "economical",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "flat",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "standard-text",
+      "conditions": "Global USD text inference. Batch text rates use the documented 50% factor.",
+      "sources": [
+        "mistral-pricing",
+        "mistral-batch"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "all"
+          },
+          "input": "0.10",
+          "output": "0.10",
+          "batch": {
+            "input": "0.05",
+            "output": "0.05"
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 256000,
+      "maxInput": null,
+      "maxOutput": null,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": true,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "unknown",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "mistral-ministral"
+      ]
+    },
+    "caching": {
+      "status": "unknown",
+      "reason": "Current global pricing lists no verified cached input rate for this model.",
+      "sources": [
+        "mistral-pricing",
+        "mistral-caching"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "unknown",
+      "restrictions": "24 hours is the default timeout. No combined cache discount is assumed.",
+      "sources": [
+        "mistral-ministral",
+        "mistral-batch",
+        "mistral-batch-api"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Regional premiums, non-text inference and reasoning-token detail are excluded."
+    ]
+  }
+]

@@ -1,0 +1,230 @@
+[
+  {
+    "id": "groq.openai.gpt-oss-120b",
+    "provider": "groq",
+    "developer": "OpenAI",
+    "apiId": "openai/gpt-oss-120b",
+    "name": "GPT-OSS 120B",
+    "availability": "active",
+    "productTier": "flagship",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "flat",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "standard-text",
+      "conditions": "GroqCloud standard developer text rates. Batch prices use the documented 50% factor.",
+      "sources": [
+        "groq-models",
+        "groq-gpt-oss-120",
+        "groq-batch"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "all"
+          },
+          "input": "0.33",
+          "output": "0.71",
+          "cache": {
+            "read": "0.17",
+            "writes": []
+          },
+          "batch": {
+            "input": "0.165",
+            "output": "0.355"
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 131072,
+      "maxInput": null,
+      "maxOutput": 65536,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": false,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "groq-models",
+        "groq-gpt-oss-120",
+        "groq-reasoning"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic",
+      "minimumPrefix": null,
+      "retention": "Entries expire after two hours of inactivity.",
+      "writeBilling": "standard-input",
+      "restrictions": "Exact prefix required. Model-specific minimum is unverified. Displayed rates differ in precision from the generic 50% statement.",
+      "sources": [
+        "groq-caching",
+        "groq-gpt-oss-120"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "unsupported",
+      "restrictions": "Select the 24-hour async chat completions window. Cache discounts never stack with Groq batch.",
+      "sources": [
+        "groq-batch"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Groq serves the model and bills usage. OpenAI develops the weights."
+    ]
+  },
+  {
+    "id": "groq.openai.gpt-oss-20b",
+    "provider": "groq",
+    "developer": "OpenAI",
+    "apiId": "openai/gpt-oss-20b",
+    "name": "GPT-OSS 20B",
+    "availability": "active",
+    "productTier": "economical",
+    "version": "2026-12-19.1",
+    "checkedAt": "2026-12-19",
+    "pricing": {
+      "mode": "flat",
+      "currency": "USD",
+      "unit": "per-million-tokens",
+      "calculation": "standard-text",
+      "conditions": "GroqCloud standard developer text rates. Batch prices use the documented 50% factor.",
+      "sources": [
+        "groq-models",
+        "groq-gpt-oss-20",
+        "groq-batch"
+      ],
+      "bands": [
+        {
+          "condition": {
+            "kind": "all"
+          },
+          "input": "0.17",
+          "output": "0.36",
+          "cache": {
+            "read": "0.09",
+            "writes": []
+          },
+          "batch": {
+            "input": "0.085",
+            "output": "0.18"
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "context": 131072,
+      "maxInput": null,
+      "maxOutput": 65536,
+      "contextKind": "combined",
+      "tasks": [
+        "chat",
+        "extraction",
+        "summarization",
+        "code",
+        "rag",
+        "agentic"
+      ],
+      "vision": false,
+      "tools": true,
+      "structuredOutput": true,
+      "reasoningBilling": "output-tokens",
+      "restrictions": "Text-generation scope. Limits refer to documented default inference.",
+      "sources": [
+        "groq-models",
+        "groq-gpt-oss-20",
+        "groq-reasoning"
+      ]
+    },
+    "caching": {
+      "status": "supported",
+      "method": "automatic",
+      "minimumPrefix": null,
+      "retention": "Entries expire after two hours of inactivity.",
+      "writeBilling": "standard-input",
+      "restrictions": "Exact prefix required. Model-specific minimum is unverified. Displayed rates differ in precision from the generic 50% statement.",
+      "sources": [
+        "groq-caching",
+        "groq-gpt-oss-20"
+      ]
+    },
+    "batch": {
+      "status": "supported",
+      "windowHours": 24,
+      "cacheCompatibility": "unsupported",
+      "restrictions": "Select the 24-hour async chat completions window. Cache discounts never stack with Groq batch.",
+      "sources": [
+        "groq-batch"
+      ]
+    },
+    "quality": {
+      "chat": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "extraction": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "summarization": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "code": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "rag": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      },
+      "agentic": {
+        "tier": "unknown",
+        "rationale": "Evidence for this model and task has not met the catalog threshold."
+      }
+    },
+    "caveats": [
+      "Groq serves the model and bills usage. OpenAI develops the weights."
+    ]
+  }
+]
