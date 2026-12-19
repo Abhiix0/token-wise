@@ -9,7 +9,7 @@ const id = z.string().regex(/^[a-z0-9][a-z0-9.-]*$/);
 const date = z.iso.date();
 const note = z.string().trim().min(1);
 const sourceIds = z.array(id).min(1);
-export const decimalPriceSchema = z.string().regex(/^(0|[1-9]\d*)(\.\d+)?$/);
+export const decimalPriceSchema = z.string().max(48).regex(/^(0|[1-9]\d*)(\.\d+)?$/);
 const tokenCount = z.number().int().positive();
 const unavailable = { status: z.enum(["unsupported", "unknown"]), reason: note, sources: sourceIds };
 
@@ -47,7 +47,7 @@ const cachingSchema = z.discriminatedUnion("status", [
     status: z.literal("supported"), method: z.enum(["automatic", "explicit", "automatic-or-explicit"]),
     minimumPrefix: tokenCount.nullable(), retention: note,
     writeBilling: z.enum(["priced", "standard-input", "unknown"]),
-    restrictions: note, sources: sourceIds,
+    restrictions: note, sources: sourceIds, ratePrecision: z.literal("display-rounded").optional(),
   }),
 ]);
 

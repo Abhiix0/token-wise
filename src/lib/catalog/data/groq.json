@@ -7,7 +7,7 @@
     "name": "GPT-OSS 120B",
     "availability": "active",
     "productTier": "flagship",
-    "version": "2026-12-19.1",
+    "version": "2026-12-19.2",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "flat",
@@ -72,7 +72,8 @@
       "sources": [
         "groq-caching",
         "groq-gpt-oss-120"
-      ]
+      ],
+      "ratePrecision": "display-rounded"
     },
     "batch": {
       "status": "supported",
@@ -131,7 +132,7 @@
     "name": "GPT-OSS 20B",
     "availability": "active",
     "productTier": "economical",
-    "version": "2026-12-19.1",
+    "version": "2026-12-19.2",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "flat",
@@ -196,7 +197,8 @@
       "sources": [
         "groq-caching",
         "groq-gpt-oss-20"
-      ]
+      ],
+      "ratePrecision": "display-rounded"
     },
     "batch": {
       "status": "supported",

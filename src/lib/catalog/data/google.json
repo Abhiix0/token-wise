@@ -7,7 +7,7 @@
     "name": "Gemini Carbon",
     "availability": "active",
     "productTier": "flagship",
-    "version": "2026-12-19.1",
+    "version": "2026-12-19.2",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "flat",
@@ -131,7 +131,7 @@
     "name": "Gemini Neon",
     "availability": "active",
     "productTier": "balanced",
-    "version": "2026-12-19.1",
+    "version": "2026-12-19.2",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "flat",
@@ -250,7 +250,7 @@
     "name": "Gemini 3.5 Flash-Lite",
     "availability": "active",
     "productTier": "economical",
-    "version": "2026-12-19.1",
+    "version": "2026-12-19.2",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "flat",

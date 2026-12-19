@@ -12,13 +12,15 @@ Scope is standard text inference and the explicitly cataloged processing variati
 
 ## Coverage decisions
 
+P02 rechecked the pricing and model documentation on 2026-12-19. Snapshot `2026-12-19.2` retains the published rates and flags Groq's displayed cache prices as rounded for engine eligibility. The two-decimal model card rates and the generic 50% rule do not specify the same precision. Gemini Flash-Lite publishes storage prices, but the Developer API documents inspected did not establish the cache-creation billing rule sufficiently for inclusion in confirmed savings. Neither limitation affects standard text inference pricing. [Groq cached-input guidance](https://console.groq.com/docs/prompt-caching) · [Gemini Flash-Lite rates](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)
+
 DeepSeek documents two distinct available direct API models. The retired flash aliases point to the same replacement endpoint and are excluded. Groq publishes prices for two generally available production generative text models. Enterprise-only Llama rates are quote-based, and candidate preview endpoints and safety classifiers are outside this catalog. Together AI was assessed as an alternative. It publishes a broader model lineup, but Groq remains the chosen hosted provider and preserves two verified production choices. A hosted replacement would add another set of pricing and feature rules without creating a third direct DeepSeek model. [DeepSeek model documentation](https://api-docs.deepseek.com/quick_start/pricing/) · [Groq supported models](https://console.groq.com/docs/models) · [Together serverless catalog, inspected 2026-12-19](https://docs.together.ai/docs/serverless/models)
 
 Mistral's current preview-only 5 Flash and Nano endpoints and deprecated Medium 3.5 were excluded. Mistral Small 4 covers the balanced slot between Large 4 and the compact Ministral 3B. [Mistral lineup and lifecycle](https://docs.mistral.ai/models)
 
 <!-- Generated from validated catalog data -->
 
-Catalog **2026-12-19.1**. All token prices below use **USD per million tokens**, except where storage explicitly uses million token-hours.
+Catalog **2026-12-19.2**. All token prices below use **USD per million tokens**, except where storage explicitly uses million token-hours.
 
 ## OpenAI
 
