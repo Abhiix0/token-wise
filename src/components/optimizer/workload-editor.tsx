@@ -1,134 +1,274 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { Plus } from "lucide-react";
 import type { ProviderId } from "@/lib/catalog/types";
+import { createHandoffSchema } from "@/lib/domain/handoff";
+import { descriptionLimit, extractionDrafts, extractionSchema, storedDraftSchema, toDraftValues } from "@/lib/domain/intake";
+import type { WorkloadDraft, WorkloadKey } from "@/lib/domain/intake";
+import { workloadLimits } from "@/lib/domain/workload";
+import type { createWorkloadsSchema } from "@/lib/domain/workload";
+import type { AnalysisInput } from "@/lib/domain/analysis-input";
+import { AdvancedOptions, readAdvanced } from "./advanced-options";
 
+const storageKey = "tokenwise.workloads.v1";
 const prompts = [
   ["Chat assistant", "We run a support assistant with 40,000 chats per month, 1,200 input tokens and 350 output tokens per request."],
   ["Document summarization", "We summarize 12,000 documents monthly. Half can wait up to 24 hours."],
   ["Data extraction", "We extract fields from 200,000 tickets monthly using around 600 input tokens and 100 output tokens per request."],
 ];
-
 const fields = [
-  { key: "requests", label: "Monthly requests", numeric: true },
-  { key: "input", label: "Average input tokens", numeric: true },
-  { key: "output", label: "Average output tokens", numeric: true },
-  { key: "task", label: "Task type", options: ["Chat", "Classification / extraction", "Summarization", "Code generation", "RAG / Q&A", "Agentic / multi-step"] },
-  { key: "quality", label: "Quality requirement", options: ["Must stay frontier", "Good enough is fine", "Cheapest that works"] },
-  { key: "prefix", label: "Repeated input prefix (%)", numeric: true, max: 100 },
-  { key: "batch", label: "Requests that can wait 24 hours (%)", numeric: true, max: 100 },
+  { key: "monthlyRequests", label: "Monthly requests" },
+  { key: "averageInputTokens", label: "Average input tokens" },
+  { key: "averageOutputTokens", label: "Average output tokens" },
+  { key: "task", label: "Task type", options: [["chat", "Chat"], ["extraction", "Classification / extraction"],
+    ["summarization", "Summarization"], ["code", "Code generation"], ["rag", "RAG / Q&A"], ["agentic", "Agentic / multi-step"]] },
+  { key: "quality", label: "Quality requirement", options: [["must-stay-frontier", "Must stay frontier"],
+    ["good-enough", "Good enough is fine"], ["cheapest-that-works", "Cheapest that works"]] },
+  { key: "repeatedPrefixPercent", label: "Repeated input prefix (%)", max: 100 },
+  { key: "batchEligiblePercent", label: "Requests that can wait 24 hours (%)", max: 100 },
 ] as const;
 
-type FieldKey = (typeof fields)[number]["key"];
-type Draft = { id: number; providerId: string; modelId: string; values: Partial<Record<FieldKey, string>> };
-type ProviderOption = { id: ProviderId; name: string; models: { id: string; name: string }[] };
+type ModelInput = NonNullable<ReturnType<Parameters<typeof createWorkloadsSchema>[0]>>;
+type ProviderOption = { id: ProviderId; name: string; models: (ModelInput & { id: string; name: string })[] };
 
-export function WorkloadEditor({ providers }: { providers: ProviderOption[] }) {
+export function WorkloadEditor({ providers, catalogVersion }: { providers: ProviderOption[]; catalogVersion: string }) {
   const [prompt, setPrompt] = useState("");
-  const [selectedExample, setSelectedExample] = useState("");
-  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [drafts, setDrafts] = useState<WorkloadDraft[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [intakeStatus, setIntakeStatus] = useState("");
+  const [submission, setSubmission] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [explanations, setExplanations] = useState<Record<string, string>>({});
   const nextId = useRef(1);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
 
+  useEffect(() => {
+    const restore = setTimeout(() => {
+      try {
+        const parsed = storedDraftSchema.safeParse(JSON.parse(localStorage.getItem(storageKey) ?? "null"));
+        if (parsed.success) {
+          const restored = parsed.data.drafts.map((draft) => {
+            const provider = providers.find(({ id }) => id === draft.values.providerId);
+            const model = provider?.models.find(({ id }) => id === draft.values.modelId);
+            return { ...draft, values: { ...draft.values, providerId: provider?.id ?? "", modelId: model?.id ?? "" } };
+          });
+          setDrafts(restored);
+          nextId.current = Math.max(0, ...restored.map(({ id }) => Number(id)).filter(Number.isSafeInteger)) + 1;
+        }
+      } catch { /* Unavailable or corrupted storage starts a fresh session. */ }
+      setLoaded(true);
+    }, 0);
+    return () => clearTimeout(restore);
+  }, [providers]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      if (drafts.length) localStorage.setItem(storageKey, JSON.stringify({ version: 1, drafts }));
+      else localStorage.removeItem(storageKey);
+    } catch { /* The in-memory workflow still works. */ }
+  }, [drafts, loaded]);
+
   function addWorkload() {
-    const id = nextId.current++;
-    setDrafts((current) => [...current, { id, providerId: "", modelId: "", values: {} }]);
+    const draft = { id: String(nextId.current++), values: {}, provenance: {}, extracted: false, reviewed: false };
+    setDrafts((current) => current.length >= workloadLimits.lines ? current : [...current, draft]);
+    setSubmission("");
   }
 
-  function updateWorkload(id: number, key: FieldKey, value: string) {
-    setDrafts((current) => current.map((draft) => draft.id === id ? { ...draft, values: { ...draft.values, [key]: value } } : draft));
+  function updateWorkload(id: string, key: WorkloadKey, value: string) {
+    setSubmission("");
+    setErrors((current) => ({ ...current, [id + key]: "", ...(key === "providerId" ? { [id + "modelId"]: "" } : {}) }));
+    setDrafts((current) => current.map((draft) => {
+      if (draft.id !== id) return draft;
+      const values = { ...draft.values, [key]: value };
+      if (key === "providerId" && draft.values.providerId !== value) values.modelId = "";
+      return { ...draft, values, reviewed: false, provenance: { ...draft.provenance, [key]: "edited" } };
+    }));
   }
 
-  function selectProvider(id: number, providerId: string) {
-    setDrafts((current) => current.map((draft) => draft.id === id && draft.providerId !== providerId
-      ? { ...draft, providerId, modelId: "" } : draft));
+  async function extract() {
+    if (!prompt.trim() || extracting) return;
+    setExtracting(true);
+    setIntakeStatus("Extracting workload details...");
+    try {
+      const response = await fetch("/api/intake", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ description: prompt }),
+        signal: AbortSignal.timeout(29_000),
+      });
+      const body = await response.json();
+      if (!response.ok) {
+        setIntakeStatus(typeof body.message === "string" ? body.message : "Extraction failed. Continue manually.");
+        return;
+      }
+      const result = extractionSchema.parse(body);
+      const additions = extractionDrafts(result, () => String(nextId.current++)).slice(0, workloadLimits.lines - drafts.length);
+      const notes: Record<string, string> = {};
+      for (const [index, draft] of additions.entries()) {
+        const line = result.workloads[index];
+        for (const { field, reason } of line.inferences) notes[draft.id + field] = reason;
+        if (line.unresolvedModel) notes[draft.id + "modelId"] = "Unresolved model: " + line.unresolvedModel;
+      }
+      setExplanations((current) => ({ ...current, ...notes }));
+      setDrafts((current) => [...current, ...additions].slice(0, workloadLimits.lines));
+      setSubmission("");
+      setIntakeStatus(additions.length < result.workloads.length
+        ? "Some drafts could not be appended. The workload limit is 20."
+        : "Extracted drafts were appended. Review all fields before submitting. " + result.warnings.join(" "));
+    } catch {
+      setIntakeStatus("Extraction could not finish. Your drafts are available for manual entry.");
+    } finally { setExtracting(false); }
   }
 
-  function selectModel(id: number, modelId: string) {
-    setDrafts((current) => current.map((draft) => draft.id === id ? { ...draft, modelId } : draft));
+  const handoff = createHandoffSchema(catalogVersion, (id) => providers.flatMap(({ models }) => models).find((model) => model.id === id));
+  const base = { version: 1 as const, catalogVersion, workloads: drafts.map(toDraftValues), optionsByWorkloadId: {} };
+  const validated = handoff.safeParse(base);
+  const needsReview = drafts.some(({ extracted, reviewed }) => extracted && !reviewed);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmission("");
+    if (!validated.success) {
+      const issues: Record<string, string> = {};
+      for (const issue of validated.error.issues) {
+        const [, index, key] = issue.path;
+        const draft = typeof index === "number" ? drafts[index] : undefined;
+        if (draft && key) issues[draft.id + String(key)] = issue.code === "custom" ? issue.message : `Enter a valid ${fields.find((field) => field.key === key)?.label.toLowerCase() ?? String(key)}.`;
+      }
+      setErrors(issues);
+      setSubmission(Object.keys(issues).length ? "Correct the marked workload fields." : validated.error.issues[0].message);
+      return;
+    }
+    if (needsReview) {
+      setSubmission("Confirm that you reviewed each extracted workload.");
+      return;
+    }
+    const form = new FormData(event.currentTarget);
+    const options: Record<string, AnalysisInput> = {};
+    for (const line of validated.data.workloads) {
+      const result = readAdvanced(form, line);
+      if (!result.success) {
+        setSubmission("Review the advanced assumptions for workload " + line.id + ".");
+        return;
+      }
+      if (Object.keys(result.data).length) options[line.id] = result.data;
+    }
+    setErrors({});
+    setSubmitting(true);
+    try {
+      const response = await fetch("/api/workloads", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...validated.data, optionsByWorkloadId: options }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      const result = await response.json();
+      if (!response.ok || result.version !== 1 || result.analysis?.schemaVersion !== "2") {
+        setSubmission(result.message ?? result.analysis?.problems?.[0]?.message ?? "Workload validation failed. Review your inputs.");
+        return;
+      }
+      setSubmission(`Reviewed workload configuration validated. Engine status: ${result.analysis.status.replaceAll("-", " ")}. Live results will be available in P04.`);
+    } catch {
+      setSubmission("The server could not validate this configuration. Your drafts are available to retry.");
+    } finally { setSubmitting(false); }
   }
 
-  return (
-    <>
-      <div className="intake">
-        <div className="intake-box">
-          <label htmlFor="workload-description">Describe your AI workload</label>
-          <textarea id="workload-description" ref={textarea} maxLength={4000} placeholder="Which model do you use, and what does it do?" value={prompt} onChange={(event) => setPrompt(event.target.value)} aria-describedby="intake-status"/>
-          <p className="helper">Example prompts</p>
-          <div className="prompt-actions">
-            {prompts.map(([label, value]) => (
-              <button className="chip" type="button" key={label} onClick={() => {
-                setPrompt(value);
-                setSelectedExample(label);
-                textarea.current?.focus();
-              }}>{label}</button>
-            ))}
-          </div>
-          <p id="intake-status" className="helper">AI extraction is unavailable in this preview. You can try the manual fields below.</p>
-          <p className="helper" role="status">{selectedExample && `Example draft: ${selectedExample}`}</p>
-        </div>
-        <div className="manual"><button className="text-action" type="button" onClick={() => {
-          if (!drafts.length) addWorkload();
-          addButton.current?.focus();
-        }}>Configure manually</button></div>
+  function feedback(draft: WorkloadDraft, key: WorkloadKey) {
+    const error = errors[draft.id + key];
+    const provenance = draft.provenance[key];
+    const note = explanations[draft.id + key];
+    return error || (draft.extracted && (!draft.values[key] ? note || "Missing. Enter a value."
+      : provenance === "inferred" ? `Inferred: ${note ?? "Review this estimate."}`
+      : provenance === "edited" ? "Manually edited." : "Extracted from your description."));
+  }
+
+  return <>
+    <div className="intake">
+      <div className="intake-box">
+        <label htmlFor="workload-description">Describe your AI workload</label>
+        <textarea id="workload-description" ref={textarea} maxLength={descriptionLimit} placeholder="Which model do you use, and what does it do?"
+          value={prompt} onChange={(event) => setPrompt(event.target.value)} aria-describedby="intake-status"/>
+        <p className="helper">Example prompts</p>
+        <div className="prompt-actions">{prompts.map(([label, value]) =>
+          <button className="chip" type="button" key={label} onClick={() => { setPrompt(value); textarea.current?.focus(); }}>{label}</button>)}</div>
+        <button className="text-action" type="button" disabled={!loaded || extracting || !prompt.trim() || drafts.length >= workloadLimits.lines}
+          onClick={extract}>{extracting ? "Extracting..." : "Extract workloads"}</button>
+        <p id="intake-status" className="helper" role="status">{intakeStatus || "Extraction appends drafts for your review. You can enter workloads manually at any time."}</p>
       </div>
-      <section className="workloads" aria-labelledby="workloads-heading">
-        <div className="section-bar">
-          <h2 id="workloads-heading">Your workload</h2>
-          <button className="text-action" type="button" ref={addButton} onClick={addWorkload}><Plus size={18} aria-hidden="true"/> Add workload</button>
-        </div>
-        <p className="helper" role="status">{drafts.length ? `${drafts.length} manual ${drafts.length === 1 ? "workload" : "workloads"}` : "No workloads added yet."}</p>
-        {drafts.map(({ id, providerId, modelId, values }) => {
-          const provider = providers.find(({ id }) => id === providerId);
-          const model = provider?.models.find(({ id }) => id === modelId);
-          const invalidModel = Boolean(modelId && !model);
-          const hint = `workload-${id}-model-hint`;
-          return (
-            <details className="workload-card" key={id} open>
-              <summary>Workload {id}<span>{[provider?.name, model?.name, values.requests && `${values.requests} requests/mo`].filter(Boolean).join(" · ") || "Manual draft"}</span></summary>
-              <div className="field-grid">
-                <label className="field">Provider
-                  <select value={providerId} onChange={(event) => selectProvider(id, event.target.value)}>
-                    <option value="">Select provider</option>
-                    {providers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-                  </select>
-                </label>
-                <div className="field">
-                  <label htmlFor={`workload-${id}-model`}>Model</label>
-                  <select id={`workload-${id}-model`} value={model?.id ?? ""} onChange={(event) => selectModel(id, event.target.value)}
-                    disabled={!provider} aria-describedby={hint} aria-invalid={invalidModel || undefined}>
-                    <option value="">Select model</option>
-                    {provider?.models.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-                  </select>
-                  <span id={hint} className="helper" aria-live="polite">
-                    {invalidModel ? "This model is unavailable for the selected provider. Choose another model."
-                      : !provider ? "Select a provider to see models." : !model ? "Choose a model for this provider." : ""}
-                  </span>
-                </div>
-                {fields.map((field) => (
-                  <label className="field" key={field.key}>{field.label}
-                    {"options" in field ? (
-                      <select value={values[field.key] ?? ""} onChange={(event) => updateWorkload(id, field.key, event.target.value)}>
-                        <option value="">Select {field.label.toLowerCase()}</option>
-                        {field.options.map((option) => <option key={option}>{option}</option>)}
-                      </select>
-                    ) : (
-                      <input type="number" min={0} max={"max" in field ? field.max : undefined} step={"max" in field ? "any" : 1} value={values[field.key] ?? ""} onChange={(event) => updateWorkload(id, field.key, event.target.value)}/>
-                    )}
-                  </label>
-                ))}
-              </div>
-              <p className="helper">Manual values · draft validation will appear here when analysis is available.</p>
-              <button className="text-action" type="button" onClick={() => {
-                setDrafts((current) => current.filter((draft) => draft.id !== id));
-                addButton.current?.focus();
-              }} aria-label={`Remove workload ${id}`}>Remove workload</button>
-            </details>
-          );
-        })}
-      </section>
-    </>
-  );
+      <div className="manual"><button className="text-action" type="button" disabled={!loaded} onClick={() => {
+        if (!drafts.length) addWorkload();
+        addButton.current?.focus();
+      }}>Configure manually</button></div>
+    </div>
+    <form className="workloads" aria-labelledby="workloads-heading" noValidate onSubmit={submit}>
+      <div className="section-bar">
+        <h2 id="workloads-heading">Your workload</h2>
+        <button className="text-action" type="button" ref={addButton} disabled={!loaded || drafts.length >= workloadLimits.lines} onClick={addWorkload}>
+          <Plus size={18} aria-hidden="true"/> Add workload
+        </button>
+      </div>
+      <p className="helper" role="status">{!loaded ? "Restoring drafts..." : drafts.length
+        ? `${drafts.length} ${drafts.some(({ extracted }) => extracted) ? "" : "manual "}${drafts.length === 1 ? "workload" : "workloads"}` : "No workloads added yet."}</p>
+      {drafts.map((draft) => {
+        const { id, values } = draft;
+        const provider = providers.find(({ id }) => id === values.providerId);
+        const model = provider?.models.find(({ id }) => id === values.modelId);
+        const a11y = (key: WorkloadKey) => ({
+          id: `${id}-${key}`, "aria-describedby": `${id}-${key}-hint`, "aria-invalid": Boolean(errors[id + key]) || undefined,
+        });
+        const hint = (key: WorkloadKey, fallback?: string) => <span id={`${id}-${key}-hint`} className="helper">{feedback(draft, key) || fallback}</span>;
+        return <details className="workload-card" key={id} open>
+          <summary>Workload {id}<span>{[provider?.name, model?.name, values.monthlyRequests && `${values.monthlyRequests} requests/mo`]
+            .filter(Boolean).join(" · ") || (draft.extracted ? "Extracted draft" : "Manual draft")}</span></summary>
+          <div className="field-grid">
+            <div className="field"><label htmlFor={`${id}-providerId`}>Provider</label>
+              <select {...a11y("providerId")} value={provider?.id ?? ""} onChange={(event) => updateWorkload(id, "providerId", event.target.value)}>
+                <option value="">Select provider</option>
+                {providers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </select>{hint("providerId")}
+            </div>
+            <div className="field"><label htmlFor={`${id}-modelId`}>Model</label>
+              <select {...a11y("modelId")} value={model?.id ?? ""} disabled={!provider} onChange={(event) => updateWorkload(id, "modelId", event.target.value)}>
+                <option value="">Select model</option>
+                {provider?.models.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </select>{hint("modelId", !provider ? "Select a provider to see models." : !model ? "Choose a model for this provider." : "")}
+            </div>
+            {fields.map((field) => <div className="field" key={field.key}>
+              <label htmlFor={`${id}-${field.key}`}>{field.label}</label>
+              {"options" in field ? <select {...a11y(field.key)} value={values[field.key] ?? ""}
+                onChange={(event) => updateWorkload(id, field.key, event.target.value)}>
+                <option value="">Select {field.label.toLowerCase()}</option>
+                {field.options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+              </select> : <input {...a11y(field.key)} type="number" min={0} max={"max" in field ? field.max : undefined}
+                step={"max" in field ? "any" : 1} value={values[field.key] ?? ""}
+                onChange={(event) => updateWorkload(id, field.key, event.target.value)}/>}
+              {hint(field.key)}
+            </div>)}
+          </div>
+          {draft.extracted && <label><input type="checkbox" checked={draft.reviewed} onChange={(event) => {
+            const reviewed = event.target.checked;
+            setDrafts((current) => current.map((line) => line.id === id ? { ...line, reviewed } : line));
+          }}/> I reviewed this extracted workload</label>}
+          <AdvancedOptions id={id}/>
+          <button className="text-action" aria-label={`Remove workload ${id}`} type="button" onClick={() => {
+            setDrafts((current) => current.filter((line) => line.id !== id));
+            setSubmission("");
+            addButton.current?.focus();
+          }}>Remove workload</button>
+        </details>;
+      })}
+      {drafts.length > 0 && <div className="prompt-actions">
+        <button className="text-action" disabled={submitting} type="submit">{submitting ? "Validating..." : "Validate workloads"}</button>
+        <button className="text-action" type="button" disabled={extracting || submitting} onClick={() => {
+          setDrafts([]); setErrors({}); setExplanations({}); setSubmission(""); setIntakeStatus("");
+          addButton.current?.focus();
+        }}>Clear workload drafts</button>
+      </div>}
+      {drafts.length > 0 && <p className="helper">{validated.success && !needsReview ? "Ready for server validation." : "Complete the required fields and review extracted drafts."}</p>}
+      <p className="helper" role="status">{submission}</p>
+    </form>
+  </>;
 }

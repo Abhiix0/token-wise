@@ -22,7 +22,11 @@ export const workloadSchema = z.strictObject({
     ctx.addIssue({ code: "custom", path: ["averageInputTokens"], message: "A workload with requests needs a nonzero token estimate." });
 });
 
-export function createWorkloadsSchema(findModel: (id: string) => Model | undefined) {
+export function createWorkloadsSchema(findModel: (id: string) => {
+  availability: Model["availability"];
+  provider: Model["provider"];
+  capabilities: Pick<Model["capabilities"], "context" | "contextKind" | "maxInput" | "maxOutput">;
+} | undefined) {
   const item = workloadSchema.superRefine((workload, ctx) => {
     const model = findModel(workload.modelId);
     if (!model || model.availability !== "active" || model.provider !== workload.providerId) {
