@@ -24,12 +24,12 @@ test("example prompts populate editable text without creating workloads", async 
 test("manual drafts can be added, edited, collapsed, and removed", async ({ page }) => {
   await page.goto("/optimizer");
   await page.getByRole("button", { name: "Configure manually" }).click();
-  await page.getByRole("combobox", { name: "Provider", exact: true }).selectOption("OpenAI");
-  await page.getByLabel("Model", { exact: true }).fill("Draft model");
+  await page.getByRole("combobox", { name: "Provider", exact: true }).selectOption("openai");
+  await page.getByRole("combobox", { name: "Model", exact: true }).selectOption("openai.gpt-6.3-astra");
   await page.getByLabel("Repeated input prefix (%)").fill("30");
   await page.getByLabel("Requests that can wait 24 hours (%)").fill("50");
   const summary = page.locator("summary").filter({ hasText: "Workload 1" });
-  await expect(summary).toContainText("Draft model");
+  await expect(summary).toContainText("GPT-6.3 Astra");
   await summary.click();
   await expect(page.getByLabel("Repeated input prefix (%)")).toBeHidden();
   await summary.click();
