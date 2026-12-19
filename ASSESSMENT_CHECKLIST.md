@@ -18,8 +18,8 @@ Source: inspected eight-page Credex Web Development Intern Assignment, Round 1, 
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| FR01 workload entry | P00/P01/P03 | Manual preview, verified dependent selectors and workload contracts implemented. Reload persistence and full review flow pending. |
-| FR02 AI extraction | P03 | Pending. Structured validation, review, provenance, timeout, fallback and budget guard required. |
+| FR01 workload entry | P00/P01/P03 | Validated manual and extracted drafts, dependent selectors, reload persistence and explicit review are implemented. |
+| FR02 AI extraction | P03 | Strict server extraction, provenance, manual fallback, timeouts and the atomic ledger are implemented. Live hosted validation requires authorized configuration. |
 | FR03 deterministic engine | P01/P02 | Catalog has 18 entries across six provider categories. DeepSeek direct and Groq public production have two distinct tiers each. Calculation and reconciliation pending, including the separate hypothetical 20% committed-capacity discount. |
 | FR04 results and conversion | P00/P04 | Example and empty states implemented. Live rankings, waterfall and high/low savings paths pending. |
 | FR05 lead storage and email | P05 | Pending real lead storage and email, per-IP limits, input bounds and hard $5 daily LLM cap. |
@@ -28,10 +28,10 @@ Source: inspected eight-page Credex Web Development Intern Assignment, Round 1, 
 | ARCHITECTURE.md | P00/P01/P06 | Initial diagram, catalog and decisions. Update with implemented scaling, AI cost and latency controls. |
 | BUILD_LOG.md | P00–P06 | Genuine draft entries in exact layout. Owner supplies and confirms actual dates, hours and reflections across six calendar days. |
 | RETRO.md | P06 | Pending five genuine answers, 150–400 words each, including AI disclosure. |
-| TESTS.md | P00–P06 | Foundation and catalog suites documented. Five engine tests in P02, two LLM-output tests in P03 and deployed checks in P06 pending. |
+| TESTS.md | P00–P06 | P03 adds extraction, browser and PostgreSQL concurrency coverage. Deployed checks remain in P06. |
 | PRICING_SOURCES.md | P01/P06 | Versioned source register and rate bands implemented. Recheck lifecycle and pricing before submission. |
 | MODEL_TIERS.md | P01/P06 | Evidence-backed task tiers documented. Unsupported evidence stays unknown. Recheck before submission. |
-| PROMPTS.md | P03 | Pending real prompts, schema and iteration history. |
+| PROMPTS.md | P03 | Production prompt, emitted schema, examples and implementation iterations recorded. |
 | GTM.md | P06 | Pending 300–700 words. |
 | UNIT_ECONOMICS.md | P06 | Pending 300–700 words with explicit assumptions and math. |
 | CUSTOMER_CONVERSATIONS.md | P00–P06 | Three real 10–15 minute interviews required, 150–300 words each. Recruitment and interviews pending. |
@@ -45,4 +45,8 @@ The catalog uses published API availability and does not attest account or regio
 
 ## P02 acceptance details
 
-The schema version 2 engine supports quick and refined estimates, models batch from the workload percentage, requires the existing model in mixed routing, separates a fictional Meterline overlay from provider savings, and reports incomplete savings explicitly. Published DeepSeek and Groq coverage has two qualifying models each. Production account access, quote-only pricing and ambiguous cache terms remain outside the verified calculation scope. P03 reviewed input and AI extraction, P04 live results, P05 storage and email, and P06 deployment and submission remain pending.
+The schema version 2 engine supports quick and refined estimates, models batch from the workload percentage, requires the existing model in mixed routing, separates a fictional Meterline overlay from provider savings, and reports incomplete savings explicitly. Published DeepSeek and Groq coverage has two qualifying models each. Production account access, quote-only pricing and ambiguous cache terms remain outside the verified calculation scope. P04 live results, P05 storage and email, and P06 deployment and submission remain pending.
+
+## P03 acceptance details
+
+Manual drafts support persistence, accessible validation and clearing. Optional Groq extraction is reviewed before use, with server-side catalog validation, durable rate limits and budget reservations. The checked-in migration is exercised against PostgreSQL. Live provider and hosted Supabase verification require authorized credentials and trusted ingress. `PROMPTS.md` records the production message and schema. P04 still owns live result rendering, P05 owns reports and lead/email flows, and P06 owns deployment and release evidence.

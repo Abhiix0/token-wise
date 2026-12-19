@@ -68,3 +68,15 @@ See README for the clean-install verification sequence. Test the production serv
 ### P02 local verification on 2026-12-19
 
 The isolated Windows copy passed `npm ci`, lint, type checking, 78 Vitest tests, the generated catalog check, the production build, Chromium installation and 14 Playwright tests. The six production HTTP checks returned the expected statuses. `git diff --check` passed. The original workspace install was blocked by a locked native CSS module. The dependency manifest and its locked versions were unchanged.
+
+## P03 workload intake verification
+
+- `tests/unit/engine/analyze.test.ts` covers unknown capability, invalid cache allocation with baseline retention and rejection of entirely idle workloads.
+- `tests/unit/intake.test.ts` covers strict extraction, known and unknown fields, provenance, bounds, adapter options, provider failure and timeout, settlement, fail-closed behavior and authoritative handoff.
+- `tests/browser/intake.spec.ts` covers manual validation, corrupted storage, reload persistence, explicit reset, reviewed engine handoff, appended and edited extraction drafts, and timeout and budget messages. Provider calls in these tests are mocked.
+- `scripts/test-intake-ledger.mjs` applies the migration to a disposable PostgreSQL database and tests simultaneous reservations, prior-day holds, rate limits, role permissions, replay and settlement.
+
+For the database test, start a disposable `postgres:18-alpine` container with a unique name and no published port. Set `POSTGRES_HOST_AUTH_METHOD=trust` only inside that isolated container. After `pg_isready` succeeds, set `TOKENWISE_TEST_PG_CONTAINER` to the container name and run `node scripts/test-intake-ledger.mjs`. Stop the container afterward. The script expects an empty disposable database.
+### Local P03 results on 2026-12-19
+
+The isolated Windows verification copy passed the clean lockfile install, lint, type checking, 99 Vitest tests, catalog documentation check, production build, Chromium installation and 20 Playwright tests. The six existing production page checks returned the expected HTTP statuses. The workload endpoint returned HTTP 200 and engine schema version 2 with a conditional estimate. The unconfigured intake endpoint returned HTTP 503 with manual fallback. The production prompt and emitted schema matched PROMPTS.md. PostgreSQL 18 admitted one of eight simultaneous attempts near the cap and rejected the other seven. Git whitespace checks passed. Live Groq and hosted Supabase verification require authorized configuration.

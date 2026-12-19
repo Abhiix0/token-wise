@@ -1,6 +1,6 @@
 # TokenWise architecture
 
-## Implemented in P00
+## Application flow
 
 ```mermaid
 flowchart LR
@@ -10,7 +10,15 @@ flowchart LR
   F[Illustrative fixture] --> L
   F --> R
   F --> P
-  O --> D[In-memory draft]
+  O --> D[Versioned local drafts]
+  O --> I[POST /api/intake]
+  I --> B[Atomic rate and budget reservation]
+  B --> G[Groq strict JSON extraction]
+  G --> V[Server output validation]
+  V --> D
+  D --> U[User review and edits]
+  U --> H[POST /api/workloads]
+  H --> E[Server catalog and deterministic engine]
   P --> C[Clipboard action]
 ```
 
@@ -18,11 +26,11 @@ Next.js App Router routes live under `src/app`. The root layout shares the navig
 
 Strict TypeScript checks component boundaries. Tailwind loads the shared stylesheet and exposes selected Ledger Glacier tokens. CSS custom properties are the source for semantic roles and responsive presentation. Ripple paths share one SVG component, use per-instance gradient IDs, and sit behind real HTML content. The static decorative artwork does not trigger layout or motion.
 
-## Planned flow after owner approval
+## Future report delivery
 
-Plain-English intake → server-side extraction → schema validation and review → deterministic engine → sanitized immutable report → optional lead capture and transactional email. Manual entry shares the reviewed workload contract and will work when extraction is unavailable. Supabase, Resend, and an LLM SDK are slated for their respective phases.
+Plain-English intake → server-side extraction → schema validation and review → deterministic engine → sanitized immutable report → optional lead capture and transactional email. Manual entry shares the reviewed workload contract and will work when extraction is unavailable. P03 uses Supabase for the intake ledger and an isolated HTTP adapter for Groq. Report persistence and transactional email are deferred.
 
-LLM cost and latency controls are pending. The design calls for bounded input and output, a timeout, per-IP limits, and atomic worst-case spend reservations against a hard daily ceiling. Preserve manual use when extraction or spend controls are unavailable. At 10,000 reports/day, measure read/write patterns, cache public immutable snapshots, index lookups by ID, and process email through an idempotent queue if volume warrants it.
+P03 implements LLM cost and latency controls. The design calls for bounded input and output, a timeout, per-IP limits, and atomic worst-case spend reservations against a hard daily ceiling. Preserve manual use when extraction or spend controls are unavailable. At 10,000 reports/day, measure read/write patterns, cache public immutable snapshots, index lookups by ID, and process email through an idempotent queue if volume warrants it.
 
 ## Scope decisions
 
@@ -60,4 +68,16 @@ The top-level and per-workload `status` fields describe pricing coverage and pro
 
 `meterline.monthly` and `meterline.annual` expose baseline, selected provider cost and savings, eligible remaining spend, discount, final spend and combined savings. Omitted commitment options produce no simulation. The legacy `eligiblePercentOfStandardSpend` option remains accepted as an alias for the share of remaining spend. Provider totals and provider scenario ordering are independent of Meterline.
 
-P03 should supply reviewed workloads with stable catalog IDs, and submit optional refinements only when disclosed to or confirmed by the user. P04 should render the status and assumptions alongside each estimate and preserve source and row details for verification. A later server-authoritative report can re-run the same interface against the recorded catalog version.
+P03 supplies reviewed workloads with stable catalog IDs and explicitly entered refinements. P04 should render the status and assumptions alongside each estimate and preserve source and row details for verification. A later server-authoritative report can re-run the same interface against the recorded catalog version.
+
+## Implemented in P03
+
+Drafts carry editable strings, per-field provenance and a review flag. Missing values stay empty until entered. Only versioned structured drafts and provenance flags go to local storage. Browser hydration restores validated storage after mount. Model lists are scoped to the chosen provider. Changing a provider clears the model, and edits reopen the review requirement on extracted drafts. Advanced cost assumptions are entered per submission. The handoff also accepts P02's detailed traffic cohorts and routing options from programmatic callers.
+
+`POST /api/intake` reads at most 8 KiB of JSON and accepts a description up to 4,000 characters. It requires trusted Vercel ingress, a dedicated server-side Groq key and a functioning Supabase ledger. The adapter makes one non-streaming request with a 15-second deadline. Runtime validation rejects unsupported catalog references, extra properties, invalid values and excessive output. The browser appends drafts and requires review.
+
+The ledger serializes reservation and settlement through a PostgreSQL transaction-scoped advisory lock. It admits up to five paid attempts per rolling minute and twenty per UTC day per HMAC-protected IP. The reservation bounds the complete accepted input context at 131,072 tokens and output at 2,048 tokens. Using standard prices, it is rounded up to 23,020 microdollars. The calculation admits requests only under the 4,000,000-microdollar cap. The reservation and settlement functions are restricted to the Supabase service role. Request IDs make duplicate reservation and repeated settlement safe. Successful usage is settled conservatively at standard rates. A timeout, uncertain charge or lost settlement retains the full hold, including after UTC rollover. The last two minutes of the UTC day reject new reservations. Review ambiguous holds against provider records before releasing them administratively.
+
+`POST /api/workloads` validates handoff version 1, the server-owned catalog version, workload lines and keyed options. The engine preserves schema version 2 and returns its full conditional status, partial totals, and evidence. A workload set needs at least one positive request count. Idle lines within such a set and positive-volume zero-cost baselines remain valid. Unknown required capabilities can leave savings insufficient, and invalid cache allocations retain baseline details while invalidating optimization evaluation.
+
+At 10,000 reports/day, the shared ledger is independent of report storage. Keep the reservation transaction short and monitor lock waits, unconfirmed holds and table growth. Retain unresolved holds until reconciled and use a reviewed retention policy for settled rows. Later phases can cache immutable reports and queue email independently.

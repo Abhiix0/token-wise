@@ -36,7 +36,7 @@ Open http://localhost:3000. The preview requires no environment variables. For a
 
 See [TESTS.md](TESTS.md) for commands, [ARCHITECTURE.md](ARCHITECTURE.md) for implementation boundaries, and [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md) for submission status. Live deployment, final production screenshots, and a demo video are release work.
 
-P02 exposes a standalone deterministic engine through `analyzeWorkloads(workloads, catalog, options)`. Catalog `2026-12-19.3` includes 18 models across six provider categories. Quick estimates use ordinary workload fields. Optional inputs refine billing, traffic and eligibility assumptions. Meterline is an explicitly hypothetical calculation on eligible remaining spend. The public results and report routes still use illustrative data. P03 intake and P04 live results integration are pending. [Pricing sources](PRICING_SOURCES.md) and [Model tiers](MODEL_TIERS.md) document coverage and evidence.
+P02 exposes a standalone deterministic engine through `analyzeWorkloads(workloads, catalog, options)`. Catalog `2026-12-19.3` includes 18 models across six provider categories. Quick estimates use ordinary workload fields. Optional inputs refine billing, traffic and eligibility assumptions. Meterline is an explicitly hypothetical calculation on eligible remaining spend. The public results and report routes still use illustrative data. P03 adds manual and AI-assisted workload configuration. P04 live results integration is pending. [Pricing sources](PRICING_SOURCES.md) and [Model tiers](MODEL_TIERS.md) document coverage and evidence.
 
 Run the local verification gates with Node.js 22 or later.
 
@@ -51,6 +51,21 @@ npx playwright install chromium
 npm run test:browser
 git diff --check
 ```
+
+## Workload intake
+
+On `/optimizer`, add manual workload cards or select **Extract workloads** to append AI-generated drafts. Example prompts only fill the description box. Review and edit all extracted fields, including missing percentages. **Validate workloads** sends the reviewed configuration to the server-owned catalog and deterministic engine. Draft fields persist locally, and **Clear workload drafts** removes them. The description and advanced assumptions stay out of reload storage.
+
+Manual mode requires no environment variables. Paid extraction requires a trusted Vercel deployment and one shared Supabase ledger. Apply [the intake migration](supabase/migrations/20261219195000_intake_ledger.sql) to an authorized project. Configure these server-only values using the deployment secret settings.
+
+| Variable | Value |
+| --- | --- |
+| `GROQ_API_KEY` | Dedicated Groq extraction key |
+| `INTAKE_SUPABASE_PROJECT` | The 20-character Supabase project reference |
+| `INTAKE_SUPABASE_SECRET_KEY` | Server-side Supabase secret key beginning with `sb_secret_` |
+| `INTAKE_IP_SECRET` | Stable, randomly generated secret of at least 32 characters, shared across replicas |
+
+Vercel must supply the trusted ingress header. Keep the variables blank for local manual use. Do not emulate the Vercel flag on an origin that accepts direct requests. All enabled environments sharing a provider key must share the same ledger. Use a standard token-billed Groq project for the documented rates. Run the ordinary verification checks without provider credentials. Once credentials and the ledger are authorized, send one short, non-sensitive example through the trusted deployment and compare Groq-reported usage to its settled ledger row. [Prompts and response contract](PROMPTS.md)
 
 ## P00 screenshots
 

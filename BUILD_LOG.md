@@ -19,3 +19,7 @@ Day 1 is a draft pending confirmation of hours and personal reflections.
 ## P02 engineering verification on 2026-12-19
 
 Reviewed the existing deterministic engine and the provider documentation behind the catalog. Made ordinary workload input useful under disclosed assumptions, retained the existing model in mixed routes, moved Meterline after provider selection, and added separate evaluated and unresolved savings states. Added narrowly scoped task evidence and an independently calculated Meterline fixture. Windows locked a native dependency during the workspace install. An isolated installation restored verification without changing tracked dependencies. Owner hours and reflection remain for owner confirmation.
+
+## P03 engineering on 2026-12-19
+
+Corrected the P02 capability, cache allocation and idle workload cases. Added versioned draft storage, reviewable extraction and the server-authoritative engine handoff. Chose Groq strict structured output and an atomic Postgres ledger with a conservative per-request reservation. Verified concurrency in a disposable local database. An initial unit suite failed when the route's app alias was unresolved by Vitest, so the test now exercises the route through relative imports. Authorized live deployment credentials were unavailable. Owner hours and reflections remain pending.
