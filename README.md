@@ -1,6 +1,6 @@
 # TokenWise
 
-TokenWise is a free, no-login LLM cost optimization tool for developers and engineering leads who pay for model APIs. The P00 preview lets you draft a workload and explore an illustrative savings analysis and public report.
+TokenWise is a free, no-login LLM cost optimization tool for developers and engineering leads who pay for model APIs. The current preview lets you browse official provider rates, draft workloads against available models, and explore illustrative savings and a public report.
 
 ## Quick start
 
@@ -11,14 +11,14 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. P00 requires no environment variables. For a Vercel preview, import the repository as a Next.js project and use the default install and build settings.
+Open http://localhost:3000. The preview requires no environment variables. For a Vercel preview, import the repository as a Next.js project and use the default install and build settings.
 
 ## Preview routes
 
-| Route | P00 behavior |
+| Route | Preview behavior |
 | --- | --- |
-| `/` | Landing page and navigation |
-| `/optimizer` | Editable example prompts and in-memory manual drafts |
+| `/` | Landing page, model coverage and expandable pricing disclosures |
+| `/optimizer` | Editable example prompts and in-memory drafts with dependent provider and model selectors |
 | `/results` | Empty state |
 | `/results?example=1` | Illustrative savings, waterfall, and recommendations |
 | `/report/example` | Public example with link copying |
@@ -29,12 +29,14 @@ Open http://localhost:3000. P00 requires no environment variables. For a Vercel 
 1. App Router keeps informational screens server-rendered and supports fixed example routes and future public snapshots. Interactive editors use small client boundaries.
 2. Custom Ledger Glacier styles cost more design time than a template and give the four pages a consistent editorial layout.
 3. Self-hosted font packages add dependencies and keep font delivery independent of an external runtime service.
-4. A shared fixture keeps preview figures consistent while provider catalog research and optimization remain pending.
+4. A shared fixture keeps preview figures consistent. A separate versioned catalog supplies the current rates and model evidence for future calculations.
 5. Native disclosures provide keyboard interaction with little JavaScript. The chart uses SVG with an equivalent HTML breakdown.
 
 ## Verification and submission
 
 See [TESTS.md](TESTS.md) for commands, [ARCHITECTURE.md](ARCHITECTURE.md) for implementation boundaries, and [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md) for submission status. Live deployment, final production screenshots, and a demo video are release work.
+
+P01 includes 18 models across six provider categories. [Pricing sources](PRICING_SOURCES.md) and [Model tiers](MODEL_TIERS.md) document coverage, eligibility and the limits of the evidence. Savings calculation is planned for P02.
 
 ## P00 screenshots
 

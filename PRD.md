@@ -202,12 +202,13 @@ GTM.md: exact persona, triggering event/search, specific communities/newsletters
 
 | Date | Phase | Exit gate |
 |---|---|---|
-| Dec 18 | P00 foundation | Repo, design tokens, routes, schemas, CI skeleton, research plan, first genuine log/commits; recruit interviewees |
-| Dec 19 | P01 catalog/engine | Verified provider catalog and evidence, deterministic engine, reconciliation tests |
-| Dec 20 | P02 optimizer/intake | Responsive manual and AI review flow, persistence, validation, fallback, budget guard |
-| Dec 21 | P03 results | Real engine-driven Ledger results, comparisons, waterfall, conditional CTA, assumptions |
-| Dec 22 | P04 backend/share | Supabase migrations, lead capture, real email, public URL/OG, abuse protection |
-| Dec 23 | P05 release | Deployed E2E, Lighthouse, green CI, documentation, genuine interviews, screenshots/demo |
+| Dec 18 | P00 Foundation and visual identity | Repo, design tokens, routes, CI skeleton, research plan, genuine build log and commits |
+| Dec 19 | P01 Pricing intelligence and model catalog | Verified catalog and quality evidence, workload contracts, selectors and pricing transparency |
+| Dec 19, after P01 approval | P02 Deterministic cost optimization engine | Reconciliation, quality eligibility and at least five engine tests |
+| Dec 20 | P03 Workload configuration and AI intake | Manual and AI review flow, draft persistence, validation, fallback and budget guard |
+| Dec 21 | P04 Results and recommendations integration | Engine-driven results, comparisons, waterfall, conditional CTA and assumptions |
+| Dec 22 | P05 Persistence, email, public reports and security | Supabase, real email, public URL and OG metadata, abuse protection |
+| Dec 23 | P06 Deployment, verification and submission | Deployed E2E, Lighthouse, green CI, documentation, genuine interviews, screenshots and demo |
 | Dec 24 | Submission buffer | Audit exact filenames, links and deadline; submit Google Form |
 
 Each phase: understand design → implement incrementally → inspect code → run tests → manually exercise product → record actual outcomes → atomic conventional commits. No backdated commits or fabricated logs. At least five distinct calendar days of commits within six-day window; one genuine build-log entry for each of six days, even days off. Record decisions, failures and AI mistakes contemporaneously. No one-shot generated codebase. AI tools allowed and disclosed in RETRO.md.
@@ -252,7 +253,7 @@ Submit one Google Form response with public GitHub repo and reachable live deplo
 
 Release only when all six MVP features work end to end, four screens match approved Ledger Glacier direction, prices and tiers have verified sources, math reconciles, AI/manual paths work, public reports are privacy-safe, real email and sharing work, abuse and budget gates are tested, Lighthouse thresholds and CI pass, and all submission files are complete. Record failures honestly; do not mark unmet requirements complete.
 
-Open items: actual current catalog/prices/benchmarks; provider and email quotas/key configuration; verified hard spend-bound semantics; real consultation destination or clearly labeled fictional lead intent; three real interview participants; actual privacy/retention policy; final brand mark and responsive design details. Proposed stack, limits, routing share and discount compatibility are design decisions requiring validation. No pricing research, interviews, implementation or deployment has been completed by this PRD.
+Open items: recheck the versioned catalog before submission and expand quality evidence where it is unknown; verify provider and email quotas and hard spend-bound semantics; establish a genuine consultation destination or clearly labeled fictional lead intent; complete three real interviews; define privacy and retention. Proposed limits, routing split and model eligibility must be validated as their phases are implemented.
 
 ## 13. Assessment traceability
 

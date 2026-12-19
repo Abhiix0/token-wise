@@ -12,7 +12,7 @@ Analyze your LLM workload, discover cheaper models, and estimate savings through
 
 ## Social proof
 
-Pending for submission. The P00 cost illustration is an example of the analysis layout. Provider names describe planned coverage.
+Pending for submission. The cost illustration is an example of the analysis layout. Provider names describe verified catalog coverage.
 
 ## FAQ
 
@@ -24,4 +24,4 @@ Pending for submission. The P00 cost illustration is an example of the analysis 
 
 **How are cheaper models recommended?** The planned comparison checks task suitability, quality requirements, and token limits before ranking eligible models by estimated cost. Validate candidates on your own workload before switching.
 
-**Where does the pricing data come from?** Production estimates will cite official provider pricing pages and the date each rate was checked. The example does not use a production pricing catalog.
+**Where does the pricing data come from?** The pricing catalog cites official provider documentation and shows when each rate was checked. Example reports use separate illustrative figures.
