@@ -105,3 +105,18 @@ Admission is limited to five attempts per rolling minute and twenty per UTC day 
 Email dispatch uses a one-minute lease, up to three claims, and a 23-hour recovery window inside Resend's 24-hour idempotency window. Each delivery freezes its sender and canonical URL and sends with a stable idempotency key. An accepted state indicates provider acceptance. Timeouts and lost acknowledgments give an ambiguous state, with recovery when eligible. Reports are available immediately after database persistence.
 
 Reports persist until authorized removal. An administrator can remove a specific report within a transaction, cascading contact and delivery records and revoking the share URL. Review the data retention policy before launch. After applicable rate and recovery windows, operators can prune stale rate and unused admission rows via a privileged maintenance connection. No automatic marketing delivery or consultation scheduling is provided.
+
+## P06 report compatibility and recovery
+
+Version 2 adds allowlisted calculation context to newly written reports. Both versions are parsed explicitly from the same immutable database table. Version 1 rows retain their original content. Recovery checks an opaque, session-scoped submission capability and returns a public receipt or a recoverable status, with no contact fields. Completed replay exits before engine execution. A short engine lease limits concurrent work on an in-flight attempt. Initial creation, recovery and email dispatch have independent counters and the deployment cap covers all outbound attempts.
+
+```mermaid
+flowchart LR
+  B[Browser] --> V[Reviewed workload validation] --> E[Deterministic analysis] --> P[Public report projection]
+  P --> D[(PostgreSQL snapshots and private contacts)] --> R[Public report and social image]
+  D --> L[Email lease] --> M[Resend]
+  B --> I[Trusted ingress] --> A[PostgreSQL budget reservation] --> G[Groq]
+  G --> Z[Independent validation] --> U[Editable draft and user review] --> V
+```
+
+Next.js supplies routes and server rendering for public previews, and TypeScript plus runtime validation enforce boundaries between reviewed input, internal analysis and the public view. Individual RPCs time out after 4.5 seconds and Resend after seven seconds. The intake ledger reserves worst-case usage against a $4 UTC ceiling below the assessment's $5 limit. At 10,000 reports per day, measure lock wait, report size, PostgREST latency and write amplification before splitting locks by quota key. A durable delivery worker could isolate outbound latency, and public render caching would need a deliberate revocation policy. This volume has not been load-tested.

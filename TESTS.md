@@ -96,3 +96,20 @@ The clean lockfile installation, lint, type check, catalog documentation check, 
 Run `npm ci`, `npm run lint`, `npm run type-check`, `npm test`, `node --experimental-strip-types scripts/catalog-docs.mjs --check`, `npm run build`, and `npx playwright install chromium`. Run `npm run test:browser` against that production build. The report browser spec is gated by the isolated report harness. Run `npm run test:reports:db -- --browser` with Docker to exercise real PostgreSQL and PostgREST RPCs plus production Chromium flows with synthetic inputs and no paid credentials. `npm run test:reports:db` runs the database suite alone. For P03, run `node scripts/test-intake-ledger.mjs` with `TOKENWISE_TEST_PG_CONTAINER` naming a fresh disposable PostgreSQL container.
 
 Hosted acceptance requires authorized Supabase writes, Groq extraction with ledger settlement, a Resend test to an approved recipient, a clean-session public read, and validation of the social image on the canonical host.
+
+## P06 release regressions
+
+Run `npm test` for unit regressions, `npm run test:browser` after a production build for ordinary Chrome tests, and `npm run test:reports:db -- --browser` for Docker-backed migration, permission, historical report, replay and outbound quota coverage plus browser recovery. Browser recovery intentionally discards a committed HTTP response and verifies the next session load retrieves the same public URL. Email requests are unconfigured in these journeys. The independent intake regression runs in CI against its own fresh PostgreSQL instance using `TOKENWISE_TEST_PG_CONTAINER`. Hosted-provider acceptance and Lighthouse measurement are tracked in the release runbook.
+
+| Suite files | Coverage and dependencies |
+| --- | --- |
+| `tests/unit/engine/analyze.test.ts`, `baseline.test.ts`, `production.test.ts` | Exact decimal arithmetic, analysis, pricing, scenario eligibility and reconciliation. Synthetic fixtures and frozen catalog. |
+| `tests/unit/catalog.test.ts` | Catalog schemas, provider coverage and documented rates. Local catalog data. |
+| `tests/unit/intake.test.ts` | Structured validation, limits, provider/ledger errors and fallback. Mocks and synthetic records. |
+| `tests/unit/results.test.ts` | Reviewed result presentation, thresholds, waterfalls and separate Meterline calculations. Synthetic data. |
+| `tests/unit/reports.test.ts` | Versioned report projection, privacy, priced-subset communication, provider reply classification. Mocked provider. |
+| `tests/browser/catalog.spec.ts`, `foundation.spec.ts` | Catalog navigation, example, layout, keyboard and error routes. Production Next.js build and Chromium. |
+| `tests/browser/intake.spec.ts`, `results.spec.ts` | Editable workloads, mocked intake, authoritative analysis and financial states. Chromium. |
+| `tests/browser/reports.spec.ts` | Review and save, private consent, response loss/reload recovery, clipboard and dynamic metadata. Real disposable PostgreSQL and PostgREST with Chromium. |
+| `scripts/test-intake-ledger.mjs`, `scripts/test-reports-db.mjs` | Concurrent budgets, permissions, transactional writes, replay and delivery bounds. Real disposable PostgreSQL. |
+| `tests/unit/workload.test.ts`, `tests/unit/example.test.ts` | Workload validation and static example integrity. Synthetic or illustrative data. |

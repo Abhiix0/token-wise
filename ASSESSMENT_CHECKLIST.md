@@ -62,3 +62,7 @@ Real reviewed workloads now reach live results without email, login or AI config
 - Confirm hosted Groq reservation, settlement and billed usage with an authorized extraction.
 - Send one authorized transactional message from the verified sender. Check receipt and open its report in a clean browser.
 - Confirm the report and social preview on the canonical origin and approve the retention and deletion procedures.
+
+## P06 acceptance
+
+The [release runbook](docs/RELEASE.md) records the six-feature implementation and local verification matrix. Hosted tests and mobile Lighthouse require an authorized deployment. The original assessment PDF, release date, genuine interviews, daily hours, retrospective answers, and real demo link are pending owner evidence. The observed Git history contains one calendar date before P06. Confirm the assessment window before counting qualifying days. Submission requires separate owner approval.

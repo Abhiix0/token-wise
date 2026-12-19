@@ -31,3 +31,7 @@ Connected reviewed analyses to a tab-scoped results screen and separated provide
 ## P05 report delivery
 
 Added the server-authoritative snapshot projection, immutable report persistence, private purpose-specific contact capture, leased transactional email recovery, public routes and generated social cards. Extended local and CI verification with disposable PostgreSQL and PostgREST integration. Hosted-provider acceptance requires authorized configuration and smoke tests. P06 remains pending owner approval.
+
+## P06 engineering record
+
+Implemented versioned report assumptions, shared partial-savings presentation, reload recovery, bounded replay and outbound email control, and CI ledger coverage. Dates are traceable to Git. Owner hours, release date, firsthand reflections, and any other genuine daily entries remain pending confirmation.

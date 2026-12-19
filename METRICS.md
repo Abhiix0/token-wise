@@ -1,0 +1,9 @@
+# Product metrics
+
+The North Star is completed trustworthy analyses per month. Count one when the deterministic result renders after valid input or explicit review of extracted input. Segment complete, conditional and partial analyses and report unknown outcomes separately. A monthly lens fits an occasional-use tool and measures whether a visitor gets something they can evaluate before the lead form becomes relevant.
+
+Three inputs explain the funnel. First, measure valid first-analysis completion as a share of optimizer starts. Split manual and AI-assisted paths so extraction failure never gets hidden by overall conversion. Second, measure unique successful public saves as a share of completed reports, with optional email acceptance measured separately as an operational outcome. Third, measure separately consented high-savings consultation interest as a share of eligible completed analyses. Report counts and denominators alongside rates to avoid overreacting to a handful of events.
+
+Start with anonymous counts for optimizer start, reviewed result rendered, missing-price status, save confirmation and explicit interest confirmation. Choose coarse categories and avoid collecting prompts, workloads, model selections tied to identity, recovery capabilities, report URLs, or contact details. Server persistence and email provider status allow a save and delivery reliability check without instrumenting customer details. Instrumentation is proposed and the figures are targets.
+
+If fewer than 20% of the first 100 qualified optimizer starts complete an analysis, pause distribution expansion and improve entry friction and pricing explanations. If completion clears that mark but saves lag, check whether workload-sharing disclosure or trust in recommendations is the obstacle before changing the lead form.

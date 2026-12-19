@@ -16,7 +16,7 @@ Pending for submission. The cost illustration is an example of the analysis layo
 
 ## FAQ
 
-**Is my data stored?** Workload drafts are saved in your browser. The latest analysis stays in this tab for the session. Raw descriptions are excluded from saved results, and the public example uses illustrative data.
+**Is my data stored?** Drafts stay in your browser, and the latest analysis stays in the tab. AI-assisted extraction sends the description to Groq. If you save a report, anyone with its link can see the disclosed workload and cost estimates. Optional contact details stay private.
 
 **How accurate is this?** Live estimates depend on your usage, published rates, and documented assumptions. The results explain which costs are conditional or unavailable.
 
