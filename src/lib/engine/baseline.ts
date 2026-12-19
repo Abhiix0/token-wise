@@ -32,33 +32,37 @@ export const rowTotals = (rows: CostRow[]) => ({
 
 export function standardQuote(model: Model, cohorts: Cohort[], exact: boolean, input: AnalysisInput) {
   const billable = checkBillableOutput(model, input);
-  if (billable && cohorts.some(({ requests }) => requests > 0)) return billable;
+  const assumptions = billable && cohorts.some(({ requests }) => requests > 0)
+    ? ["Visible-output estimate only. Unreported reasoning charges and their effect on request fit are excluded."] : [];
   const rows: CostRow[] = [];
   for (const cohort of cohorts) {
     if (!cohort.requests) continue;
     if (exceedsLimits(model, cohort)) return failure("token-limit", "The request counts exceed a published model token limit.", "invalid-input");
-    const rate = resolveRate(model, cohort, exact);
+    const rate = resolveRate(model, cohort, exact || model.pricing.mode === "input-banded");
     if (isFailure(rate)) return rate;
     rows.push(standardRow(model, cohort, decimal(cohort.requests), rate));
   }
+  if (rows.length && !exact && model.pricing.mode === "input-banded")
+    assumptions.push("Homogeneous approximation: every request is priced at the band for its average input length.");
   const totals = rowTotals(rows);
-  return { rows, input: totals.input, output: totals.output, monthly: totals.input.add(totals.output) };
+  return { rows, assumptions, input: totals.input, output: totals.output, monthly: totals.input.add(totals.output) };
 }
 
-export function baselineBreakdown(workload: Workload, model: Model, input: AnalysisInput, quote: Exclude<ReturnType<typeof standardQuote>, { status: string }>) {
+export function baselineBreakdown(workload: Workload, model: Model, input: AnalysisInput, quote: Exclude<ReturnType<typeof standardQuote>, { status: string }> | null) {
   const observed = input.current?.kind === "observed" ? input.current : null;
-  const monthly = observed ? decimal(observed.monthlyUsd) : quote.monthly;
+  const monthly = observed ? decimal(observed.monthlyUsd) : quote!.monthly;
   return {
     workloadId: workload.id, modelId: model.id, providerId: model.provider, catalogVersion: model.version,
     inputTokens: decimal(workload.monthlyRequests).mul(decimal(workload.averageInputTokens)).toString(),
     outputTokens: decimal(workload.monthlyRequests).mul(decimal(workload.averageOutputTokens)).toString(),
     basis: observed ? "observed" as const : input.current?.kind === "standard" ? "standard" as const : "assumed-standard" as const,
     monthlyCost: monthly.toString(), annualCost: monthly.mul(decimal(12)).toString(),
-    inputCost: observed ? null : quote.input.toString(), outputCost: observed ? null : quote.output.toString(),
-    rows: observed ? [] : quote.rows, sourceIds: model.pricing.sources,
+    inputCost: observed ? null : quote!.input.toString(), outputCost: observed ? null : quote!.output.toString(),
+    rows: observed ? [] : quote!.rows, sourceIds: model.pricing.sources,
     assumptions: [
       observed ? `Caller-supplied comparable monthly token spend: ${observed.evidence}`
         : "Standard synchronous text rates before cache, batch, routing or committed discounts.",
+      ...(!observed ? quote!.assumptions : []),
       "Annualization assumes twelve identical months.",
       input.outputTokensIncludeReasoning ? "Output estimates include billed reasoning tokens where applicable." : "No unreported reasoning tokens were estimated.",
     ],

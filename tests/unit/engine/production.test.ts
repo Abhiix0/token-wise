@@ -20,7 +20,10 @@ test("real catalog example reconciles the independently worked Opus to Sonnet es
 test("production scheduled prices need explicit peak and off-peak allocations", () => {
   const scheduled = { ...workload, providerId: "deepseek", modelId: "deepseek.deepseek-flash" };
   const details = { ...confirmed, outputTokensIncludeReasoning: true };
-  expect(analyzeWorkloads([scheduled], catalog, { test: details }).workloads[0].problems[0].code).toBe("traffic-schedule");
+  expect(analyzeWorkloads([scheduled], catalog, { test: details }).workloads[0]).toMatchObject({
+    problems: [{ code: "traffic-schedule" }],
+    scheduleEstimates: [{ period: "peak", monthlyCost: "1.8" }, { period: "off-peak", monthlyCost: "0.9" }],
+  });
   const result = analyzeWorkloads([scheduled], catalog, { test: { ...details, traffic: { kind: "distribution", cohorts: [
     { requests: 200, inputTokens: 2_000, outputTokens: 1_000, period: "peak" },
     { requests: 800, inputTokens: 2_000, outputTokens: 1_000, period: "off-peak" },

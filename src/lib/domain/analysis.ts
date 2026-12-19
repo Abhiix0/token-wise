@@ -4,6 +4,7 @@ const amount = z.string().regex(/^(0|[1-9]\d*)(\.\d+)?$/);
 const note = z.string();
 const notes = z.array(note);
 const status = z.enum(["complete", "conditional", "insufficient-information", "unsupported-pricing", "invalid-input"]);
+const savingsStatus = z.enum(["positive", "zero-evaluated", "conditional", "insufficient-information", "unsupported-pricing", "invalid-input"]);
 const lever = z.enum(["replacement", "routing", "cache", "batch", "commitment", "grouped"]);
 const failure = z.strictObject({ status: z.enum(["insufficient-information", "unsupported-pricing", "invalid-input"]), code: note, message: note });
 const issue = z.strictObject({ lever, reason: failure });
@@ -27,7 +28,7 @@ const step = z.strictObject({ lever, before: amount, after: amount, savings: amo
 const scenario = z.strictObject({
   id: note, monthlyCost: amount, monthlySavings: amount, modelIds: notes, levers: z.array(lever),
   rows: z.array(costRow), storage: z.array(z.strictObject({ modelId: note, tokenHours: amount, rate: amount, cost: amount })),
-  commitment: z.strictObject({ eligibleSpend: amount, discount: amount }).nullable(),
+  provisional: z.boolean(),
   assumptions: notes, sourceIds: notes,
 });
 
@@ -39,7 +40,9 @@ const baseline = z.strictObject({
 });
 
 const alternative = z.strictObject({
-  modelId: note, baselineModelId: note, monthlyCost: amount, monthlySavings: amount, reduction: ratio,
+  modelId: note, providerId: note, provisional: z.boolean(),
+  rates: z.array(costRow.pick({ condition: true, inputRate: true, outputRate: true })),
+  baselineModelId: note, monthlyCost: amount, monthlySavings: amount, reduction: ratio,
   quality: z.strictObject({
     tier: z.enum(["frontier", "capable", "economical"]), rationale: note, sources: notes,
     evidence: z.enum(["published-evaluation", "documented-use-case"]), limitations: note,
@@ -50,8 +53,22 @@ const alternative = z.strictObject({
   pricingSourceIds: notes, assumptions: notes, migration: note, limitations: notes,
 });
 
+const spend = z.strictObject({
+  baseline: amount, providerOptimized: amount, providerSavings: amount, eligibleRemaining: amount,
+  discount: amount, afterDiscount: amount, combinedSavings: amount,
+});
+const meterline = z.strictObject({ monthly: spend, annual: spend, assumptions: notes });
+const totals = z.strictObject({
+  baselineMonthly: amount, optimizedMonthly: amount, monthlySavings: amount, annualSavings: amount,
+  reduction: ratio.nullable(), providerMonthlySavings: amount,
+});
 const workloadResult = z.strictObject({
-  workloadId: note, status, baseline: baseline.nullable(),
+  workloadId: note, status,
+  savingsStatus,
+  estimationMode: z.enum(["quick", "refined"]),
+  meterline: meterline.nullable(),
+  scheduleEstimates: z.array(z.strictObject({ period: z.enum(["peak", "off-peak"]), monthlyCost: amount, assumptions: notes })),
+  baseline: baseline.nullable(),
   selected: scenario.nullable(), scenarios: z.array(scenario), alternatives: z.array(alternative),
   decisions: z.array(z.strictObject({ modelId: note, eligible: z.boolean(), reason: failure.nullable() })),
   opportunities: z.array(issue), rejected: z.array(issue),
@@ -59,12 +76,11 @@ const workloadResult = z.strictObject({
 });
 
 export const analysisResultSchema = z.strictObject({
-  schemaVersion: z.literal("1"), catalogVersion: note.nullable(), currency: z.literal("USD"), status,
+  schemaVersion: z.literal("2"), catalogVersion: note.nullable(), currency: z.literal("USD"), status, savingsStatus,
   workloads: z.array(workloadResult),
-  totals: z.strictObject({
-    baselineMonthly: amount, optimizedMonthly: amount, monthlySavings: amount, annualSavings: amount,
-    reduction: ratio.nullable(), providerMonthlySavings: amount, hypotheticalMeterlineMonthlySavings: amount,
-  }).nullable(),
+  totals: totals.nullable(),
+  partialTotals: z.strictObject({ workloadCount: z.number().int().positive(), totals, conditional: z.boolean() }).nullable(),
+  meterline: meterline.nullable(),
   waterfall: z.array(step), problems: z.array(failure), assumptions: notes, warnings: notes, sourceIds: notes, qualitySourceIds: notes,
 });
 

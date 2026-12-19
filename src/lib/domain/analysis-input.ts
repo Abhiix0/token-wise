@@ -44,9 +44,13 @@ export const analysisInputSchema = z.strictObject({
   batch: z.strictObject({ maxDelayHours: z.number().int().positive().max(168) }).optional(),
   routing: z.strictObject({
     rationale: explanation,
+    basis: z.enum(["confirmed", "hypothetical"]).optional(),
     routes: z.array(z.strictObject({ modelId, percent: pct.positive() })).min(2).max(8),
   }).optional(),
-  commitment: z.strictObject({ eligiblePercentOfStandardSpend: pct.positive() }).optional(),
+  commitment: z.union([
+    z.strictObject({ eligiblePercentOfRemainingSpend: pct }),
+    z.strictObject({ eligiblePercentOfStandardSpend: pct }),
+  ]).optional(),
 });
 
 export type AnalysisInput = z.infer<typeof analysisInputSchema>;

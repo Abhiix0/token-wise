@@ -13,17 +13,21 @@ export type Route = { model: Model; percent: number };
 export type Lever = "replacement" | "routing" | "cache" | "batch" | "commitment" | "grouped";
 export type Style = "standard" | "cache" | "batch" | "disjoint" | "combined";
 
-export function resolveRoutes(input: AnalysisInput, models: Map<string, Model>, eligible: ReadonlySet<string>) {
+export function resolveRoutes(input: AnalysisInput, models: Map<string, Model>, eligible: ReadonlySet<string>, currentModelId: string) {
   if (!input.routing) return failure("routing-segmentation", "Supply confirmed traffic fractions and segmentation rationale.");
   const { routes } = input.routing;
   if (sum(routes.map(({ percent }) => decimal(percent))).compare(decimal(100)) !== 0
     || new Set(routes.map(({ modelId }) => modelId)).size !== routes.length)
     return failure("routing-allocation", "Use unique routing targets and fractions that sum exactly to 100%.", "invalid-input");
 
+  if (!routes.some(({ modelId }) => modelId === currentModelId))
+    return failure("routing-current", "Retain positive allocation to the current model for difficult traffic.", "invalid-input");
+
   const resolved: Route[] = [];
   for (const { modelId, percent } of routes) {
     const model = models.get(modelId);
-    if (!model || !eligible.has(modelId))
+    if (!model) return failure("routing-target", "A routing target does not exist in this catalog.", "invalid-input");
+    if (!eligible.has(modelId))
       return failure("routing-target", `Routing target ${modelId} failed the task, quality, pricing or capability requirements.`);
     resolved.push({ model, percent });
   }
@@ -37,6 +41,7 @@ export function evaluatePlan(workload: Workload, input: AnalysisInput, cohorts: 
   const batchShare = batch ? fraction(workload.batchEligiblePercent) : zero;
   const useCache = style === "cache" || style === "disjoint" || style === "combined";
   let cached = false;
+  let assumedBands = false;
 
   for (const { model, percent } of routes) {
     const cache = useCache ? input.caches?.find(({ modelId }) => modelId === model.id) : undefined;
@@ -44,7 +49,9 @@ export function evaluatePlan(workload: Workload, input: AnalysisInput, cohorts: 
     const batchedCachedBands: RateBand[] = [];
     for (const cohort of cohorts) {
       if (cohort.requests === 0) continue;
-      const band = resolveRate(model, cohort, exact);
+      const approximateBand = !exact && model.pricing.mode === "input-banded";
+      assumedBands ||= approximateBand;
+      const band = resolveRate(model, cohort, exact || approximateBand);
       if (isFailure(band)) return band;
       const requests = decimal(cohort.requests).mul(fraction(percent));
       const batchRequests = requests.mul(batchShare);
@@ -79,17 +86,20 @@ export function evaluatePlan(workload: Workload, input: AnalysisInput, cohorts: 
     assumptions: [
       ...(cached ? ["Confirmed cache read/write shares apply only to the eligible repeated prefix in the plan's identified traffic."] : []),
       ...(batch ? ["The stated batch fraction applies uniformly within each request cohort and route. Published windows may be targets or expiration limits."] : []),
-      ...(routes.length > 1 ? [input.routing?.rationale ?? "", "The supplied route percentages apply uniformly to each request cohort."] : []),
+      ...(assumedBands ? ["Homogeneous approximation uses average input length for band pricing."] : []),
+      ...(routes.length > 1 ? [input.routing?.rationale ?? "", "The current model retains difficult requests. Percentages apply uniformly to each request cohort. Validate the cheaper model on the easier segment."] : []),
     ],
   };
 }
 
-export function commitmentScenario(standardUsd: string, eligiblePercent: number) {
-  const eligibleSpend = decimal(standardUsd).mul(fraction(eligiblePercent));
-  const discount = eligibleSpend.mul(fraction(20));
+export function commitmentScenario(baseline: string, providerOptimized: string, eligiblePercent: number) {
+  const remaining = decimal(providerOptimized);
+  const eligibleRemaining = remaining.mul(fraction(eligiblePercent));
+  const discount = eligibleRemaining.mul(fraction(20));
+  const afterDiscount = remaining.sub(discount);
   return {
-    eligibleSpend: eligibleSpend.toString(), discount: discount.toString(),
-    monthlyCost: decimal(standardUsd).sub(discount).toString(),
-    assumptions: ["Hypothetical Meterline 20% assessment discount on the caller-confirmed eligible share of unoptimized synchronous list-price spend. No provider discounts or model changes are stacked."],
+    baseline, providerOptimized, providerSavings: decimal(baseline).sub(remaining).toString(),
+    eligibleRemaining: eligibleRemaining.toString(), discount: discount.toString(),
+    afterDiscount: afterDiscount.toString(), combinedSavings: decimal(baseline).sub(afterDiscount).toString(),
   };
 }

@@ -8,12 +8,12 @@ import type { AnalysisResult, Scenario, WaterfallStep, WorkloadResult } from "..
 import { workloadLimits, workloadSchema } from "../domain/workload";
 import type { Workload } from "../domain/workload";
 import { baselineBreakdown, standardQuote } from "./baseline";
-import { decimal } from "./decimal";
-import { compareCandidates, evaluateCandidate, stableCompare } from "./eligibility";
+import { decimal, sum } from "./decimal";
+import { compareCandidates, stableCompare } from "./eligibility";
 import { failure, isFailure } from "./errors";
 import type { Failure } from "./errors";
-import { resolveTraffic } from "./pricing";
-import { aggregate, assertAllocations, assertReconciled, distinct, waterfallStep } from "./reconciliation";
+import { checkBillableOutput, resolveTraffic } from "./pricing";
+import { aggregate, assertAllocations, assertReconciled, distinct, reconcileCommercial, waterfallStep } from "./reconciliation";
 import { commitmentScenario, evaluatePlan, resolveRoutes } from "./scenarios";
 import type { Lever, Route, Style } from "./scenarios";
 
@@ -24,9 +24,10 @@ const assumptions = [
   "Annualization assumes twelve identical months. Excluded tool, contract, regional and non-token charges may affect invoices.",
 ];
 
-function unresolved(workloadId: string, problem: Failure): WorkloadResult {
+function unresolved(workloadId: string, problem: Failure, input: AnalysisInput): WorkloadResult {
   return {
-    workloadId, status: problem.status, baseline: null, selected: null, scenarios: [],
+    workloadId, status: problem.status, savingsStatus: problem.status,
+    estimationMode: Object.keys(input).length ? "refined" : "quick", meterline: null, scheduleEstimates: [], baseline: null, selected: null, scenarios: [],
     alternatives: [], decisions: [], opportunities: [], rejected: [], waterfall: [], problems: [problem], assumptions: [],
   };
 }
@@ -34,70 +35,91 @@ function unresolved(workloadId: string, problem: Failure): WorkloadResult {
 function analyzeOne(workload: Workload, input: AnalysisInput, models: Map<string, Model>): WorkloadResult {
   const model = models.get(workload.modelId);
   if (!model || model.provider !== workload.providerId)
-    return unresolved(workload.id, failure("provider-model", "Choose a model belonging to the workload provider.", "invalid-input"));
+    return unresolved(workload.id, failure("provider-model", "Choose a model belonging to the workload provider.", "invalid-input"), input);
   if (model.pricing.mode === "unknown")
-    return unresolved(workload.id, failure("unknown-price", "The model has no verified token prices.", "unsupported-pricing"));
+    return unresolved(workload.id, failure("unknown-price", "The model has no verified token prices.", "unsupported-pricing"), input);
   if (model.availability !== "active")
-    return unresolved(workload.id, failure("model-unavailable", "The model is unavailable in this snapshot.", "unsupported-pricing"));
+    return unresolved(workload.id, failure("model-unavailable", "The model is unavailable in this snapshot.", "unsupported-pricing"), input);
 
   const traffic = resolveTraffic(workload, input);
-  if (isFailure(traffic)) return unresolved(workload.id, traffic);
+  if (isFailure(traffic)) return unresolved(workload.id, traffic, input);
   const { cohorts, exact } = traffic;
-  const quote = standardQuote(model, cohorts, exact, input);
-  if (isFailure(quote)) return unresolved(workload.id, quote);
+  const priced = standardQuote(model, cohorts, exact, input);
+  const quote = isFailure(priced) ? null : priced;
+  const scheduleEstimates: WorkloadResult["scheduleEstimates"] = [];
+  if (isFailure(priced)) {
+    if (priced.code === "traffic-schedule") {
+      for (const period of ["peak", "off-peak"] as const) {
+        const scenario = standardQuote(model, cohorts.map((cohort) => ({ ...cohort, period: cohort.period ?? period })), exact, input);
+        if (!isFailure(scenario)) scheduleEstimates.push({
+          period, monthlyCost: scenario.monthly.toString(),
+          assumptions: ["Assigns every unallocated request to the indicated period.", ...scenario.assumptions],
+        });
+      }
+    }
+    if (priced.status !== "insufficient-information" || input.current?.kind !== "observed")
+      return { ...unresolved(workload.id, priced, input), scheduleEstimates };
+  }
   const baseline = baselineBreakdown(workload, model, input, quote);
+  const baselineProvisional = baseline.basis === "assumed-standard" || (baseline.basis !== "observed" && Boolean(quote?.assumptions.length));
   const initial: Scenario = {
-    id: "current", modelIds: [model.id], rows: baseline.rows, storage: [], commitment: null, levers: [],
+    id: "current", modelIds: [model.id], rows: baseline.rows, storage: [], provisional: baselineProvisional, levers: [],
     monthlyCost: baseline.monthlyCost, monthlySavings: "0", assumptions: baseline.assumptions, sourceIds: baseline.sourceIds,
   };
   if (!workload.monthlyRequests && baseline.monthlyCost !== "0")
-    return unresolved(workload.id, failure("idle-cost", "A zero-request workload cannot carry nonzero token spend.", "invalid-input"));
+    return unresolved(workload.id, failure("idle-cost", "A zero-request workload cannot carry nonzero token spend.", "invalid-input"), input);
   const result: WorkloadResult = {
-    workloadId: workload.id, status: "complete", baseline, selected: initial, scenarios: [initial],
+    workloadId: workload.id, status: baselineProvisional ? "conditional" : "complete",
+    savingsStatus: baselineProvisional ? "conditional" : "zero-evaluated",
+    estimationMode: Object.keys(input).length ? "refined" : "quick", meterline: null, scheduleEstimates, baseline, selected: initial, scenarios: [initial],
     alternatives: [], decisions: [], opportunities: [], rejected: [], waterfall: [], problems: [],
     assumptions: exact ? ["Request-size cohorts are caller-confirmed."] : ["Token counts are averages and do not establish per-request fit."],
   };
-  if (!workload.monthlyRequests) return result;
 
-  const { eligible, alternatives, decisions } = compareCandidates([...models.values()], model, workload, input, cohorts, exact, baseline.monthlyCost);
+  const { eligible, cheaper, alternatives, decisions } = compareCandidates([...models.values()], model, workload, input, cohorts, exact, baseline.monthlyCost);
   result.decisions = decisions;
   const existing = input.current?.kind === "observed" ? input.current.optimizations : [];
   const opportunity = (lever: Lever, reason: Failure) => {
-    const entries = reason.status !== "insufficient-information" || ["already-used", "no-net-savings"].includes(reason.code)
+    const entries = reason.status !== "insufficient-information" || ["already-used", "no-net-savings", "no-cheaper-eligible", "batch-window"].includes(reason.code)
       ? result.rejected : result.opportunities;
     if (!entries.some((entry) => entry.lever === lever && entry.reason.code === reason.code))
       entries.push({ lever, reason });
   };
-  if (baseline.basis === "assumed-standard") {
-    result.status = "conditional";
-    result.selected = null;
-    opportunity("grouped", failure("current-utilization", "Confirm standard current usage or supply comparable observed spend and existing optimizations."));
-    return result;
-  }
-  if (baseline.monthlyCost === "0") return result;
-  result.alternatives = alternatives;
+  if (baseline.basis === "assumed-standard")
+    opportunity("grouped", failure("current-utilization", "Savings use standard list prices. Confirm current utilization or supply comparable observed spend to estimate incremental savings."));
+  if (isFailure(priced)) opportunity("grouped", priced);
+  result.alternatives = alternatives.map((alternative) => baselineProvisional ? {
+    ...alternative, provisional: true, assumptions: [...alternative.assumptions, ...baseline.assumptions],
+  } : alternative);
   if (!alternatives.length) opportunity("replacement", failure("no-cheaper-eligible", "No verified lower-cost eligible standard alternative was found."));
 
   const byModel = new Map<string, Route[]>([[model.id, [{ model, percent: 100 }]]]);
   for (const candidate of eligible) byModel.set(candidate.model.id, [{ model: candidate.model, percent: 100 }]);
   if (existing.includes("routing")) {
     opportunity("routing", failure("already-used", "Existing routing is included in measured spend."));
-  } else {
-    const routeEligible = new Set(eligible.map((candidate) => candidate.model.id));
-    if (input.routing && !isFailure(evaluateCandidate(model, workload, input, cohorts, exact))) routeEligible.add(model.id);
-    const routes = resolveRoutes(input, models, routeEligible);
+  } else if (input.routing || cheaper.length) {
+    const currentSupportsRequired = (input.requiredCapabilities ?? []).every((capability) => model.capabilities[capability] === true);
+    const routeEligible = new Set(quote && currentSupportsRequired ? [model.id] : []);
+    for (const candidate of eligible)
+      if (quote && candidate.quote.monthly.compare(quote.monthly) < 0) routeEligible.add(candidate.model.id);
+    const routes = resolveRoutes(input, models, routeEligible, model.id);
     if (isFailure(routes)) opportunity("routing", routes);
     else byModel.set("routing", routes);
   }
 
   const canCache = workload.repeatedPrefixPercent > 0 && !existing.includes("cache") && Boolean(input.caches?.length);
-  const canBatch = workload.batchEligiblePercent > 0 && !existing.includes("batch") && Boolean(input.batch);
-  if (workload.repeatedPrefixPercent > 0 && !canCache)
+  const planInput = { ...input, batch: input.batch ?? { maxDelayHours: 24 } };
+  const canBatch = workload.batchEligiblePercent > 0 && !existing.includes("batch");
+  if (workload.repeatedPrefixPercent > 0 && !canCache) {
+    const supported = [...byModel.values()].flat().some(({ model }) =>
+      model.caching.status === "supported" && model.caching.writeBilling !== "unknown" &&
+      model.caching.ratePrecision !== "display-rounded");
     opportunity("cache", existing.includes("cache") ? failure("already-used", "Existing cache use is included in measured spend.")
-      : failure("cache-assumptions", "Provide a confirmed cache profile for the applicable model."));
+      : supported ? failure("cache-assumptions", "Provide a confirmed cache profile for the applicable model.")
+      : failure("cache-unavailable", "Applicable cache mechanics or billed rates are unverified.", "unsupported-pricing"));
+  }
   if (workload.batchEligiblePercent > 0 && !canBatch)
-    opportunity("batch", existing.includes("batch") ? failure("already-used", "Existing batch use is included in measured spend.")
-      : failure("batch-window", "Confirm the maximum acceptable batch delay."));
+    opportunity("batch", failure("already-used", "Existing batch use is included in measured spend."));
 
   const styles: Style[] = ["standard"];
   if (canCache) styles.push("cache");
@@ -113,16 +135,12 @@ function analyzeOne(workload: Workload, input: AnalysisInput, models: Map<string
     scenarioSteps.set(scenario.id, steps);
   };
 
-  for (const [key, routes] of byModel) {
+  for (const [key, routes] of workload.monthlyRequests && baseline.monthlyCost !== "0" ? byModel : []) {
     const firstLever: Lever | null = key === model.id ? null : key === "routing" ? "routing" : "replacement";
     const quotes = new Map<Style, Exclude<ReturnType<typeof evaluatePlan>, Failure>>();
     for (const style of styles) {
       if (style === "standard" && !firstLever) continue;
-      if (style !== "standard" && !exact) {
-        opportunity(style === "cache" ? "cache" : "batch", failure("request-shape", "Confirm request sizes before allocating traffic to cache or batch."));
-        continue;
-      }
-      const plan = evaluatePlan(workload, input, cohorts, exact, routes, style);
+      const plan = evaluatePlan(workload, planInput, cohorts, exact, routes, style);
       if (isFailure(plan)) {
         opportunity(style === "cache" || style === "combined" || style === "disjoint" ? "cache" : style === "batch" ? "batch" : firstLever!, plan);
       } else {
@@ -130,7 +148,9 @@ function analyzeOne(workload: Workload, input: AnalysisInput, models: Map<string
       }
     }
 
-    const standard = quotes.get("standard")?.monthlyCost ?? quote.monthly.toString();
+    const standard = quotes.get("standard")?.monthlyCost ?? quote?.monthly.toString() ?? baseline.monthlyCost;
+    const provisionalFit = !exact && (key !== model.id || model.pricing.mode === "input-banded");
+    const reasoning = routes.some(({ model: target }) => Boolean(checkBillableOutput(target, input)));
     for (const [style, plan] of quotes) {
       const cost = decimal(plan.monthlyCost);
       const levers: Lever[] = [...(firstLever ? [firstLever] : []), ...plan.applied];
@@ -145,8 +165,17 @@ function analyzeOne(workload: Workload, input: AnalysisInput, models: Map<string
       }
       const scenario: Scenario = {
         id: `${key}:${style}`, monthlySavings: baseCost.sub(cost).toString(), modelIds: routes.map(({ model }) => model.id),
-        levers, rows: plan.rows, storage: plan.storage, commitment: null, monthlyCost: plan.monthlyCost,
-        assumptions: [...plan.assumptions, "Candidate prices assume the supplied billed token counts transfer across model changes."],
+        levers, rows: plan.rows, storage: plan.storage,
+        provisional: baselineProvisional || provisionalFit || reasoning || (!exact && (plan.applied.includes("cache") || plan.applied.includes("batch"))) ||
+          (key === "routing" && input.routing?.basis === "hypothetical"), monthlyCost: plan.monthlyCost,
+        assumptions: [...plan.assumptions,
+          ...(firstLever ? ["Candidate prices transfer the supplied token counts across models. Evaluate output quality and tokenizer differences before migration."] : []),
+          ...(!exact && firstLever ? ["Average request sizes provide provisional fit only."] : []),
+          ...(!exact && plan.applied.includes("cache") ? ["Cache eligibility is estimated using average request sizes."] : []),
+          ...(baseline.basis === "observed" ? ["The projected plan uses catalog rates and only the listed optimizations. Existing commercial terms are not assumed to transfer."] : []),
+          ...(reasoning ? ["Only supplied output tokens were priced. Unreported reasoning charges may change cost and fit."] : []),
+          ...(key === "routing" && input.routing?.basis === "hypothetical" ? ["The routing split is hypothetical."] : []),
+        ],
         sourceIds: distinct(plan.rows.flatMap(({ sourceIds }) => sourceIds)),
       };
 
@@ -170,30 +199,38 @@ function analyzeOne(workload: Workload, input: AnalysisInput, models: Map<string
     }
   }
 
-  if (input.commitment && baseline.basis === "standard") {
-    const commercial = commitmentScenario(baseline.monthlyCost, input.commitment.eligiblePercentOfStandardSpend);
-    addScenario({
-      ...initial, id: "meterline", levers: ["commitment"], monthlyCost: commercial.monthlyCost, monthlySavings: commercial.discount,
-      commitment: { eligibleSpend: commercial.eligibleSpend, discount: commercial.discount }, assumptions: commercial.assumptions,
-    }, [waterfallStep("commitment", baseline.monthlyCost, commercial.monthlyCost)]);
-  } else {
-    opportunity("commitment", failure(existing.includes("commitment") ? "already-used" : "commercial-eligibility",
-      existing.includes("commitment") ? "Existing committed discounts are included in measured spend."
-        : "Confirm a standard list-price baseline and specify the share eligible for the hypothetical offer."));
-  }
-
   result.scenarios.sort((a, b) => decimal(a.monthlyCost).compare(decimal(b.monthlyCost))
     || a.levers.length - b.levers.length || stableCompare(a.id, b.id));
-  result.selected = result.scenarios[0];
-  result.waterfall = scenarioSteps.get(result.selected.id) ?? [];
+  const selected = result.scenarios[0];
+  result.selected = selected;
+  result.waterfall = scenarioSteps.get(selected.id) ?? [];
+  if (selected.provisional) result.status = "conditional";
+  if (selected.monthlySavings !== "0") {
+    result.savingsStatus = selected.provisional ? "conditional" : "positive";
+  } else if (baseline.monthlyCost !== "0") {
+    const missingCandidateData = decisions.some(({ reason }) =>
+      ["quality-unknown", "limits-unverified", "traffic-schedule"].includes(reason?.code ?? ""));
+    if (result.opportunities.length || missingCandidateData) result.savingsStatus = "insufficient-information";
+    else if (result.rejected.some(({ reason }) => reason.status === "unsupported-pricing") &&
+      !result.rejected.some(({ reason }) => reason.code === "no-net-savings")) result.savingsStatus = "unsupported-pricing";
+  }
+  if (alternatives.length < 3) result.assumptions.push("Fewer than three lower-priced models met the evidence, capability and pricing checks. See candidate decisions.");
+  const commitment = input.commitment;
+  if (commitment && !existing.includes("commitment")) {
+    const percent = "eligiblePercentOfRemainingSpend" in commitment
+      ? commitment.eligiblePercentOfRemainingSpend : commitment.eligiblePercentOfStandardSpend;
+    result.meterline = reconcileCommercial(commitmentScenario(baseline.monthlyCost, selected.monthlyCost, percent));
+  } else if (commitment) {
+    opportunity("commitment", failure("already-used", "Existing committed discounts are included in measured spend."));
+  }
   return result;
 }
 
 export function analyzeWorkloads(rawWorkloads: unknown, snapshot: Catalog, rawOptions: unknown = {}): AnalysisResult {
-  const base = { schemaVersion: "1" as const, currency: "USD" as const, assumptions, waterfall: [], totals: null,
+  const base = { schemaVersion: "2" as const, currency: "USD" as const, assumptions, waterfall: [], totals: null, meterline: null, partialTotals: null,
     workloads: [], sourceIds: [], qualitySourceIds: [], warnings: [] };
   const invalid = (catalogVersion: string | null, problem: Failure) =>
-    analysisResultSchema.parse({ ...base, catalogVersion, status: problem.status, problems: [problem] });
+    analysisResultSchema.parse({ ...base, catalogVersion, status: problem.status, savingsStatus: problem.status, problems: [problem] });
 
   if (!snapshot || !Array.isArray(snapshot.models) || snapshot.models.length === 0 || snapshot.models.length > 100
     || !Array.isArray(snapshot.sources) || snapshot.sources.length > 1000)
@@ -207,8 +244,8 @@ export function analyzeWorkloads(rawWorkloads: unknown, snapshot: Catalog, rawOp
   if (!parsed.success)
     return invalid(version, failure("workload-invalid", parsed.error.issues[0]?.message ?? "Invalid workload.", "invalid-input"));
   const ids = new Set(parsed.data.map(({ id }) => id));
-  if (ids.size !== parsed.data.length || !parsed.data.some(({ monthlyRequests }) => monthlyRequests > 0))
-    return invalid(version, failure("workload-volume", "Workload IDs must be unique and at least one workload must have requests.", "invalid-input"));
+  if (ids.size !== parsed.data.length)
+    return invalid(version, failure("workload-volume", "Workload IDs must be unique.", "invalid-input"));
   if (!rawOptions || typeof rawOptions !== "object" || Array.isArray(rawOptions)
     || Object.keys(rawOptions).length > workloadLimits.lines)
     return invalid(version, failure("options-bounds", "Supply analysis options by workload ID.", "invalid-input"));
@@ -225,13 +262,37 @@ export function analyzeWorkloads(rawWorkloads: unknown, snapshot: Catalog, rawOp
     analyzeOne(workload, Object.hasOwn(options.data, workload.id) ? options.data[workload.id] : {}, modelMap));
   const aggregated = aggregate(workloads);
   const problems = workloads.flatMap(({ problems }) => problems);
-  const status = aggregated ? "complete" : problems.some(({ status }) => status === "invalid-input") ? "invalid-input"
+  const status = aggregated ? (workloads.some((line) => line.status === "conditional") ? "conditional" : "complete") : problems.some(({ status }) => status === "invalid-input") ? "invalid-input"
     : problems.some(({ status }) => status === "unsupported-pricing") ? "unsupported-pricing"
     : problems.length ? "insufficient-information" : "conditional";
 
+  const savingsStatus = !aggregated ? status
+    : aggregated.totals.monthlySavings !== "0" ? (status === "conditional" ? "conditional" : "positive")
+    : workloads.some((line) => line.savingsStatus === "insufficient-information") ? "insufficient-information"
+    : workloads.some((line) => line.savingsStatus === "unsupported-pricing") ? "unsupported-pricing"
+    : status === "conditional" ? "conditional" : "zero-evaluated";
+  const pricedLines = workloads.filter(({ baseline, selected }) => baseline && selected);
+  const partial = !aggregated && pricedLines.length ? aggregate(pricedLines) : null;
+  const commercialLines = workloads.flatMap(({ meterline }) => meterline ? [meterline.monthly] : []);
+  let meterline: WorkloadResult["meterline"] = null;
+  if (aggregated && commercialLines.length) {
+    const { baselineMonthly, optimizedMonthly, providerMonthlySavings } = aggregated.totals;
+    const eligible = sum(commercialLines.map(({ eligibleRemaining }) => decimal(eligibleRemaining)));
+    const discount = sum(commercialLines.map((line) => decimal(line.discount)));
+    meterline = reconcileCommercial({
+      baseline: baselineMonthly, providerOptimized: optimizedMonthly, providerSavings: providerMonthlySavings,
+      eligibleRemaining: eligible.toString(), discount: discount.toString(),
+      afterDiscount: decimal(optimizedMonthly).sub(discount).toString(),
+      combinedSavings: decimal(providerMonthlySavings).add(discount).toString(),
+    });
+  }
+
   return analysisResultSchema.parse({
-    ...base, ...aggregated, catalogVersion: version, workloads, status, problems,
-    warnings: aggregated ? [] : ["Aggregate totals are unavailable until every workload has confirmed comparable costs."],
+    ...base, ...aggregated, catalogVersion: version, workloads, status, savingsStatus, problems, meterline,
+    partialTotals: partial ? { totals: partial.totals, workloadCount: pricedLines.length,
+      conditional: pricedLines.some((line) => line.status === "conditional") } : null,
+    warnings: !aggregated ? ["Aggregate totals are unavailable until every workload can be priced."]
+      : status === "conditional" ? ["Aggregate totals include provisional estimates. Review workload assumptions before using them."] : [],
     sourceIds: distinct(workloads.flatMap(({ baseline, scenarios, alternatives, workloadId }) =>
       [...(baseline?.sourceIds ?? modelMap.get(parsed.data.find(({ id }) => id === workloadId)!.modelId)?.pricing.sources ?? []),
         ...scenarios.flatMap(({ sourceIds }) => sourceIds),

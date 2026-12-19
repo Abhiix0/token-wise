@@ -25,7 +25,6 @@ export function evaluateCandidate(model: Model, workload: Workload, input: Analy
     if (model.capabilities[capability] !== true)
       return failure("capability-unverified", `Required capability is unavailable or unverified: ${capability}.`);
   }
-  if (!exact) return failure("request-fit-unverified", "Provide exact cohorts or confirm request sizes before comparing models.");
   const { contextKind, context, maxInput, maxOutput } = model.capabilities;
   for (const cohort of cohorts) {
     if (exceedsLimits(model, cohort))
@@ -35,7 +34,7 @@ export function evaluateCandidate(model: Model, workload: Workload, input: Analy
       return failure("limits-unverified", "Required model token limits could not be verified.");
   }
   const quote = standardQuote(model, cohorts, exact, input);
-  return isFailure(quote) ? quote : { model, quality, quote };
+  return isFailure(quote) ? quote : { model, quality, quote, provisional: !exact || quote.assumptions.length > 0 };
 }
 
 type Eligible = Exclude<ReturnType<typeof evaluateCandidate>, Failure>;
@@ -52,15 +51,22 @@ export function compareCandidates(models: Model[], current: Model, workload: Wor
   const baseline = decimal(baselineUsd);
   const cheaper = eligible.filter(({ quote }) => quote.monthly.compare(baseline) < 0)
     .sort((a, b) => a.quote.monthly.compare(b.quote.monthly) || stableCompare(a.model.id, b.model.id));
-  const alternatives = cheaper.slice(0, 3).map(({ model, quality, quote }) => {
+  const alternatives = cheaper.slice(0, 3).map(({ model, quality, quote, provisional }) => {
     const savings = baseline.sub(quote.monthly).toString();
     return {
-      modelId: model.id, baselineModelId: current.id, monthlyCost: quote.monthly.toString(), monthlySavings: savings,
+      modelId: model.id, providerId: model.provider, provisional,
+      rates: [...new Map(quote.rows.map(({ condition, inputRate, outputRate }) =>
+        [JSON.stringify(condition), { condition, inputRate, outputRate }])).values()],
+      baselineModelId: current.id, monthlyCost: quote.monthly.toString(), monthlySavings: savings,
       reduction: { numerator: decimal(savings).mul(decimal(100)).toString(), denominator: baselineUsd },
       quality, pricingSourceIds: model.pricing.sources,
       capabilityDifferences: capabilities.filter((key) => model.capabilities[key] !== current.capabilities[key])
         .map((key) => ({ capability: key, current: current.capabilities[key], candidate: model.capabilities[key] })),
-      assumptions: ["Applies the same billed token counts to the candidate at uncached synchronous rates."],
+      assumptions: [
+        "Applies the supplied token counts to the candidate at uncached synchronous rates.",
+        ...(!exact ? ["Average request sizes suggest provisional fit. Check individual requests before migrating."] : []),
+        ...quote.assumptions,
+      ],
       migration: model.provider === current.provider
         ? "Check request settings, output quality and tokenizer behavior."
         : "Validate endpoint compatibility, token counts and quality before migrating traffic.",

@@ -32,12 +32,14 @@ export function assertAllocations(benchmark: { requests: string; input: string; 
       throw new Error(`Scenario ${key} failed reconciliation.`);
   }
   for (const row of rows) {
+    if (decimal(row.cacheReadTokens).add(decimal(row.cacheWriteTokens)).compare(decimal(row.cacheEligibleTokens)) > 0
+      || decimal(row.cacheEligibleTokens).compare(decimal(row.inputTokens)) > 0)
+      throw new Error("Cache allocation exceeds eligible input.");
     if (sum([row.uncachedTokens, row.cacheReadTokens, row.cacheWriteTokens].map(decimal)).compare(decimal(row.inputTokens)) !== 0)
       throw new Error("Cache token allocation failed reconciliation.");
   }
   const rowCosts = rows.flatMap((row) => [row.inputCost, row.outputCost]);
-  const total = sum([...rowCosts, ...scenario.storage.map(({ cost }) => cost)].map(decimal))
-    .sub(decimal(scenario.commitment?.discount ?? "0"));
+  const total = sum([...rowCosts, ...scenario.storage.map(({ cost }) => cost)].map(decimal));
   if (total.compare(decimal(scenario.monthlyCost)) !== 0)
     throw new Error("Scenario costs failed reconciliation.");
 }
@@ -45,13 +47,11 @@ export function assertAllocations(benchmark: { requests: string; input: string; 
 export function aggregate(workloads: WorkloadResult[]) {
   let baseline = zero;
   let optimized = zero;
-  let meterline = zero;
   const byLever = new Map<Lever, ReturnType<typeof decimal>>();
   for (const result of workloads) {
-    if (!result.baseline || !result.selected || result.status !== "complete") return null;
+    if (!result.baseline || !result.selected) return null;
     baseline = baseline.add(decimal(result.baseline.monthlyCost));
     optimized = optimized.add(decimal(result.selected.monthlyCost));
-    meterline = meterline.add(decimal(result.selected.commitment?.discount ?? "0"));
     for (const step of result.waterfall) {
       byLever.set(step.lever, (byLever.get(step.lever) ?? zero).add(decimal(step.savings)));
     }
@@ -75,8 +75,29 @@ export function aggregate(workloads: WorkloadResult[]) {
       reduction: baseline.compare(zero) === 0 ? null : {
         numerator: savings.mul(decimal(100)).toString(), denominator: baseline.toString(),
       },
-      providerMonthlySavings: savings.sub(meterline).toString(),
-      hypotheticalMeterlineMonthlySavings: meterline.toString(),
+      providerMonthlySavings: savings.toString(),
     },
   };
+}
+
+type Commercial = NonNullable<WorkloadResult["meterline"]>;
+
+export function reconcileCommercial(monthly: Commercial["monthly"]): Commercial {
+  const baseline = decimal(monthly.baseline);
+  const optimized = decimal(monthly.providerOptimized);
+  const eligible = decimal(monthly.eligibleRemaining);
+  const discount = decimal(monthly.discount);
+  if (eligible.compare(optimized) > 0 || discount.compare(eligible.mul(decimal("0.2"))) !== 0
+    || baseline.sub(optimized).compare(decimal(monthly.providerSavings)) !== 0
+    || optimized.sub(discount).compare(decimal(monthly.afterDiscount)) !== 0
+    || baseline.sub(decimal(monthly.afterDiscount)).compare(decimal(monthly.combinedSavings)) !== 0)
+    throw new Error("Hypothetical Meterline calculations failed reconciliation.");
+
+  const annual = { ...monthly };
+  for (const key of Object.keys(annual) as (keyof typeof annual)[])
+    annual[key] = decimal(monthly[key]).mul(decimal(12)).toString();
+  return { monthly, annual, assumptions: [
+    "Meterline is fictional. The assessment assumes a 20% discount on the explicitly eligible share of remaining optimized spend.",
+    "Commercial eligibility and compatibility are hypothetical. Annual values assume twelve identical months.",
+  ] };
 }
