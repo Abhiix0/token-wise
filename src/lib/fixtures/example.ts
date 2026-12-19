@@ -1,5 +1,3 @@
-export const providers = ["OpenAI", "Anthropic", "Google Gemini", "Mistral", "DeepSeek", "Hosted open-weight models"] as const;
-
 export const example = {
   id: "example",
   current: 2400,

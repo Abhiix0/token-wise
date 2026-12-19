@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, BarChart3, Cpu, Database, Layers3, Repeat2 } from "lucide-react";
 import { Ripple } from "@/components/visuals/ripple";
-import { dollars, example, optimized, providers, reduction } from "@/lib/fixtures/example";
+import { CatalogPricing } from "@/components/landing/catalog-pricing";
+import { listActiveProviders } from "@/lib/catalog/queries";
+import { dollars, example, optimized, reduction } from "@/lib/fixtures/example";
 import { faq } from "@/lib/fixtures/faq";
 
 const opportunities = [
@@ -12,6 +14,7 @@ const opportunities = [
 ];
 
 export default function LandingPage() {
+  const providers = listActiveProviders();
   return (
     <>
       <section className="shell hero">
@@ -37,8 +40,8 @@ export default function LandingPage() {
         </figure>
       </section>
       <section id="models" className="shell provider-strip" aria-labelledby="models-heading">
-        <h2 id="models-heading">Planned provider<br/> coverage</h2>
-        <ul>{providers.map((provider) => <li key={provider}>{provider}{provider === "Hosted open-weight models" && <small>Groq proposed</small>}</li>)}</ul>
+        <h2 id="models-heading">Verified provider<br/> coverage</h2>
+        <ul>{providers.map(({ id, name }) => <li key={id}><a href={`#pricing-${id}`}>{name}{id === "groq" && <small>Hosted open-weight</small>}</a></li>)}</ul>
       </section>
       <section className="shell editorial-section" id="how-it-works">
         <div><p className="eyebrow">From workload to estimate</p><h2>How TokenWise works</h2></div>
@@ -54,7 +57,7 @@ export default function LandingPage() {
       </section>
       <section className="shell editorial-section" id="pricing">
         <div><p className="eyebrow">Pricing data</p><h2>See what goes into the estimate.</h2></div>
-        <div><p>Production comparisons will reference official provider prices, checked dates, and public quality evidence. Estimates will show which rates and assumptions apply to each workload.</p><Link className="text-action" href="/report/example">Read the example report <ArrowRight size={18} aria-hidden="true"/></Link></div>
+        <CatalogPricing/>
       </section>
       <section className="shell editorial-section" id="faq">
         <div><h2>Frequently asked questions</h2></div>

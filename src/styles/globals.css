@@ -69,6 +69,8 @@ em { color:var(--primary); }
 .provider-strip ul { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:center; }
 .provider-strip li { display:grid; align-content:center; min-height:2.4rem; border-left:1px solid var(--border); padding-inline:.6rem; text-align:center; font-weight:600; font-size:clamp(.77rem,1.25vw,1.12rem); }
 .provider-strip small { color:var(--muted); font-weight:400; }
+.provider-strip a { display:grid; align-content:center; min-height:44px; }
+.provider-strip a:hover { text-decoration:underline; text-underline-offset:.2em; }
 .editorial-section { display:grid; grid-template-columns:1fr 1.1fr; gap:clamp(1.2rem,6vw,6rem); border-bottom:1px solid var(--border); padding-block:clamp(2.5rem,7vw,6rem); }
 .editorial-section .eyebrow { margin-bottom:.55rem; }
 .editorial-section p:not(.eyebrow),details p { color:var(--muted); }
@@ -105,6 +107,14 @@ textarea { display:block; min-height:100px; resize:vertical; font-family:var(--m
 .workload-card summary span { color:var(--muted); font-size:.85rem; margin-left:.5rem; overflow-wrap:anywhere; }
 .field-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; }
 .field { display:grid; min-width:0; align-content:start; gap:.2rem; font-size:.875rem; }
+.field .helper:empty { display:none; }
+.catalog-model { margin-inline-start:.75rem; }
+.catalog-id { font-family:var(--mono); overflow-wrap:anywhere; }
+.catalog-band { padding:.55rem .1rem; border-bottom:1px solid var(--border); }
+.catalog-band dl div { display:flex; justify-content:space-between; gap:.6rem; }
+.catalog-band dd { font-family:var(--mono); font-variant-numeric:tabular-nums; }
+.catalog-links { display:flex; flex-wrap:wrap; gap:.35rem .9rem; padding-bottom:.65rem; }
+.catalog-links a { display:inline-flex; align-items:center; min-height:44px; color:var(--primary); text-decoration:underline; text-underline-offset:.2em; }
 .empty { padding-block:1.5rem; border-block:1px solid var(--border); color:var(--muted); }
 .empty .actions,.lower,.report-actions { margin-top:1.4rem; }
 .result-grid,.report-hero,.report-details { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:clamp(1.5rem,4vw,4rem); }

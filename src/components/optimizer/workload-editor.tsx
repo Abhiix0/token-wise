@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Plus } from "lucide-react";
-import { providers } from "@/lib/fixtures/example";
+import type { ProviderId } from "@/lib/catalog/types";
 
 const prompts = [
   ["Chat assistant", "We run a support assistant with 40,000 chats per month, 1,200 input tokens and 350 output tokens per request."],
@@ -11,8 +11,6 @@ const prompts = [
 ];
 
 const fields = [
-  { key: "provider", label: "Provider", options: providers },
-  { key: "model", label: "Model" },
   { key: "requests", label: "Monthly requests", numeric: true },
   { key: "input", label: "Average input tokens", numeric: true },
   { key: "output", label: "Average output tokens", numeric: true },
@@ -23,9 +21,10 @@ const fields = [
 ] as const;
 
 type FieldKey = (typeof fields)[number]["key"];
-type Draft = { id: number; values: Partial<Record<FieldKey, string>> };
+type Draft = { id: number; providerId: string; modelId: string; values: Partial<Record<FieldKey, string>> };
+type ProviderOption = { id: ProviderId; name: string; models: { id: string; name: string }[] };
 
-export function WorkloadEditor() {
+export function WorkloadEditor({ providers }: { providers: ProviderOption[] }) {
   const [prompt, setPrompt] = useState("");
   const [selectedExample, setSelectedExample] = useState("");
   const [drafts, setDrafts] = useState<Draft[]>([]);
@@ -35,11 +34,20 @@ export function WorkloadEditor() {
 
   function addWorkload() {
     const id = nextId.current++;
-    setDrafts((current) => [...current, { id, values: {} }]);
+    setDrafts((current) => [...current, { id, providerId: "", modelId: "", values: {} }]);
   }
 
   function updateWorkload(id: number, key: FieldKey, value: string) {
     setDrafts((current) => current.map((draft) => draft.id === id ? { ...draft, values: { ...draft.values, [key]: value } } : draft));
+  }
+
+  function selectProvider(id: number, providerId: string) {
+    setDrafts((current) => current.map((draft) => draft.id === id && draft.providerId !== providerId
+      ? { ...draft, providerId, modelId: "" } : draft));
+  }
+
+  function selectModel(id: number, modelId: string) {
+    setDrafts((current) => current.map((draft) => draft.id === id ? { ...draft, modelId } : draft));
   }
 
   return (
@@ -72,30 +80,54 @@ export function WorkloadEditor() {
           <button className="text-action" type="button" ref={addButton} onClick={addWorkload}><Plus size={18} aria-hidden="true"/> Add workload</button>
         </div>
         <p className="helper" role="status">{drafts.length ? `${drafts.length} manual ${drafts.length === 1 ? "workload" : "workloads"}` : "No workloads added yet."}</p>
-        {drafts.map(({ id, values }) => (
-          <details className="workload-card" key={id} open>
-            <summary>Workload {id}<span>{[values.provider, values.model, values.requests && `${values.requests} requests/mo`].filter(Boolean).join(" · ") || "Manual draft"}</span></summary>
-            <div className="field-grid">
-              {fields.map((field) => (
-                <label className="field" key={field.key}>{field.label}
-                  {"options" in field ? (
-                    <select value={values[field.key] ?? ""} onChange={(event) => updateWorkload(id, field.key, event.target.value)}>
-                      <option value="">Select {field.label.toLowerCase()}</option>
-                      {field.options.map((option) => <option key={option}>{option}</option>)}
-                    </select>
-                  ) : (
-                    <input type={"numeric" in field ? "number" : "text"} min={"numeric" in field ? 0 : undefined} max={"max" in field ? field.max : undefined} value={values[field.key] ?? ""} onChange={(event) => updateWorkload(id, field.key, event.target.value)}/>
-                  )}
+        {drafts.map(({ id, providerId, modelId, values }) => {
+          const provider = providers.find(({ id }) => id === providerId);
+          const model = provider?.models.find(({ id }) => id === modelId);
+          const invalidModel = Boolean(modelId && !model);
+          const hint = `workload-${id}-model-hint`;
+          return (
+            <details className="workload-card" key={id} open>
+              <summary>Workload {id}<span>{[provider?.name, model?.name, values.requests && `${values.requests} requests/mo`].filter(Boolean).join(" · ") || "Manual draft"}</span></summary>
+              <div className="field-grid">
+                <label className="field">Provider
+                  <select value={providerId} onChange={(event) => selectProvider(id, event.target.value)}>
+                    <option value="">Select provider</option>
+                    {providers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                  </select>
                 </label>
-              ))}
-            </div>
-            <p className="helper">Manual values · draft validation will appear here when analysis is available.</p>
-            <button className="text-action" type="button" onClick={() => {
-              setDrafts((current) => current.filter((draft) => draft.id !== id));
-              addButton.current?.focus();
-            }} aria-label={`Remove workload ${id}`}>Remove workload</button>
-          </details>
-        ))}
+                <div className="field">
+                  <label htmlFor={`workload-${id}-model`}>Model</label>
+                  <select id={`workload-${id}-model`} value={model?.id ?? ""} onChange={(event) => selectModel(id, event.target.value)}
+                    disabled={!provider} aria-describedby={hint} aria-invalid={invalidModel || undefined}>
+                    <option value="">Select model</option>
+                    {provider?.models.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                  </select>
+                  <span id={hint} className="helper" aria-live="polite">
+                    {invalidModel ? "This model is unavailable for the selected provider. Choose another model."
+                      : !provider ? "Select a provider to see models." : !model ? "Choose a model for this provider." : ""}
+                  </span>
+                </div>
+                {fields.map((field) => (
+                  <label className="field" key={field.key}>{field.label}
+                    {"options" in field ? (
+                      <select value={values[field.key] ?? ""} onChange={(event) => updateWorkload(id, field.key, event.target.value)}>
+                        <option value="">Select {field.label.toLowerCase()}</option>
+                        {field.options.map((option) => <option key={option}>{option}</option>)}
+                      </select>
+                    ) : (
+                      <input type="number" min={0} max={"max" in field ? field.max : undefined} step={"max" in field ? "any" : 1} value={values[field.key] ?? ""} onChange={(event) => updateWorkload(id, field.key, event.target.value)}/>
+                    )}
+                  </label>
+                ))}
+              </div>
+              <p className="helper">Manual values · draft validation will appear here when analysis is available.</p>
+              <button className="text-action" type="button" onClick={() => {
+                setDrafts((current) => current.filter((draft) => draft.id !== id));
+                addButton.current?.focus();
+              }} aria-label={`Remove workload ${id}`}>Remove workload</button>
+            </details>
+          );
+        })}
       </section>
     </>
   );
