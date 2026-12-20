@@ -1,8 +1,11 @@
+import { catalog } from "../../src/lib/catalog/catalog";
 import { describe, expect, test, vi } from "vitest";
 import { extractionDrafts, storedDraftSchema, toDraftValues } from "../../src/lib/domain/intake";
 import { handleIntake } from "../../src/lib/server/intake-handler";
 import { validateExtraction } from "../../src/lib/server/intake-prompt";
-import { groqProvider, ProviderFailure, reservationMicros } from "../../src/lib/server/intake-provider";
+import { getModel } from "../../src/lib/catalog/queries";
+import { decimal } from "../../src/lib/engine/decimal";
+import { extractionModel, maxInputTokens, maxCompletionTokens, groqProvider, ProviderFailure, reservationMicros } from "../../src/lib/server/intake-provider";
 import { POST } from "../../src/app/api/workloads/route";
 
 const line = {
@@ -124,11 +127,23 @@ test("Groq adapter sends strict schema and bounds and uses total completion usag
 test("server handoff validates catalog ownership and preserves conditional engine output", async () => {
   const { inferences: _, unresolvedModel: __, ...workload } = line;
   void _; void __;
-  const handoff = { version: 1, catalogVersion: "2026-12-19.3", optionsByWorkloadId: {},
+  const handoff = { version: 1, catalogVersion: catalog.version, optionsByWorkloadId: {},
     workloads: [{ ...workload, id: "draft-1", quality: "good-enough", repeatedPrefixPercent: 0, batchEligiblePercent: 0 }] };
   const result = await POST(request(handoff));
   expect(result.status).toBe(200);
   expect(await result.json()).toMatchObject({ version: 1, analysis: { schemaVersion: "2", status: "conditional" } });
   expect((await POST(request({ ...handoff, catalogVersion: "obsolete" }))).status).toBe(422);
   expect((await POST(request({ ...handoff, totals: 42 }))).status).toBe(422);
+});
+
+test("the hard intake reservation covers the audited uncached extraction prices", () => {
+  const model = getModel("groq.openai.gpt-oss-20b")!;
+  expect(model.apiId).toBe(extractionModel);
+  expect(model.capabilities.context).toBe(maxInputTokens);
+  const price = model.pricing;
+  if (price.mode !== "flat") throw new Error("The extraction budget requires fixed standard rates");
+  const [{ input, output }] = price.bands;
+  const worst = decimal(input).mul(decimal(maxInputTokens)).add(decimal(output).mul(decimal(maxCompletionTokens)));
+  expect(reservationMicros).toBe(Math.ceil(Number(worst.toString())));
+  expect(reservationMicros).toBe(23_020);
 });

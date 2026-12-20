@@ -2,7 +2,9 @@ import { expect, test } from "vitest";
 import { catalog } from "../../../src/lib/catalog/catalog";
 import { analyzeWorkloads } from "../../../src/lib/engine/analyze";
 import { runEngineExample } from "../../../src/lib/fixtures/engine-example";
-import { confirmed, workload } from "./fixtures";
+import { evaluateCandidate } from "../../../src/lib/engine/eligibility";
+import { getModel } from "../../../src/lib/catalog/queries";
+import { confirmed, syntheticCatalog, syntheticModel, withOptimization, workload } from "./fixtures";
 
 test("real catalog example reconciles the independently worked Opus to Sonnet estimate", () => {
   const result = runEngineExample();
@@ -41,4 +43,32 @@ test("production Groq displayed cache rates remain excluded from confirmed optim
   } });
   expect(result.workloads[0].rejected).toContainEqual(expect.objectContaining({ reason: expect.objectContaining({ code: "cache-rate-precision" }) }));
   expect(result.workloads[0].selected?.levers).not.toContain("cache");
+});
+
+test("Sol rejects input beyond its independent limit even within combined context", () => {
+  const sol = getModel("openai.gpt-6.2-sol")!;
+  const options = { ...confirmed, outputTokensIncludeReasoning: true };
+  const largest = { requests: 1, inputTokens: 922_000, outputTokens: 100 };
+  expect(evaluateCandidate(sol, workload, options, [largest], true)).toHaveProperty("quote");
+  expect(evaluateCandidate(sol, workload, options, [{ ...largest, inputTokens: 922_001 }], true)).toMatchObject({ code: "token-limit" });
+});
+
+test("frozen replacement, cache and batch arithmetic survives catalog price changes", () => {
+  const candidate = withOptimization(syntheticModel("candidate", "2", "10"), { stack: true, write: true });
+  if (candidate.pricing.mode !== "flat" || candidate.caching.status !== "supported") throw new Error("Invalid historical fixture template");
+  candidate.caching.minimumPrefix = 512;
+  candidate.pricing.bands[0] = {
+    condition: { kind: "all" }, input: "2", output: "10",
+    cache: { read: "0.10", writes: [{ ttlMinutes: 5, price: "2.50" }] },
+    batch: { input: "1", output: "5", cachedInput: "0.05", cacheWrites: [{ ttlMinutes: 5, price: "1.25" }] },
+  };
+  const historic = { ...workload, monthlyRequests: 1_000_000, averageInputTokens: 1_000,
+    averageOutputTokens: 100, repeatedPrefixPercent: 51.2, batchEligiblePercent: 40 };
+  const result = analyzeWorkloads([historic], syntheticCatalog(syntheticModel("base", "4", "20"), candidate), { test: {
+    ...confirmed, batch: { maxDelayHours: 24 },
+    caches: [{ modelId: "candidate", prefixTokens: 512, hitPercent: 75, writePercent: 25,
+      ttlMinutes: 5, confirmedPrefixAndRetention: true }],
+  } });
+  expect(result.waterfall.map(({ after }) => after)).toEqual(["3000", "2334.4", "1867.52"]);
+  expect(result.totals).toMatchObject({ baselineMonthly: "6000", monthlySavings: "4132.48", annualSavings: "49589.76" });
 });

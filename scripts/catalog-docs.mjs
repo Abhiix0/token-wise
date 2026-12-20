@@ -37,13 +37,16 @@ function rateLine({ condition, input, output, cache, batch }) {
   return `- ${describeCondition(condition)} — ${parts.join(". ")}.`;
 }
 
+const limit = (value) => value === null ? "unverified" : value.toLocaleString("en-US");
+const support = (value) => value === null ? "unverified" : value ? "supported" : "unsupported";
 const pricing = [
   `Catalog **${catalog.version}**. All token prices below use **USD per million tokens**, except where storage explicitly uses million token-hours.`,
   ...providerIds.map((provider, index) => [
     `## ${names[index]}`,
     ...catalog.models.filter((model) => model.provider === provider).map((model) => [
       `### ${model.name}`,
-      `API ID \`${model.apiId}\` · Developer ${model.developer} · Product tier ${model.productTier} · Checked ${model.checkedAt}`,
+      `Catalog ID \`${model.id}\` · API ID \`${model.apiId}\` · Developer ${model.developer} · ${model.availability} · Product tier ${model.productTier} · Checked ${model.checkedAt}`,
+      `Token limits — context ${limit(model.capabilities.context)} (${model.capabilities.contextKind}), input ${limit(model.capabilities.maxInput)}, output ${limit(model.capabilities.maxOutput)}. Vision ${support(model.capabilities.vision)}, tools ${support(model.capabilities.tools)}, structured output ${support(model.capabilities.structuredOutput)}. Reasoning billing: ${model.capabilities.reasoningBilling}. ${model.capabilities.restrictions}`,
       model.pricing.mode === "unknown" ? model.pricing.reason : [
         model.pricing.conditions,
         ...model.pricing.bands.map(rateLine),
@@ -66,7 +69,7 @@ const pricing = [
   ].join("\n")),
 ].join("\n\n");
 
-const tiers = Object.entries(tasks).map(([task, label]) => {
+const tiers = [`Catalog **${catalog.version}**.`, ...Object.entries(tasks).map(([task, label]) => {
   const rows = catalog.models.filter((model) => model.quality[task].tier !== "unknown");
   return [
     `## ${label}`,
@@ -76,7 +79,7 @@ const tiers = Object.entries(tasks).map(([task, label]) => {
     }),
     rows.length ? "Other models have unknown quality for this task." : "All current catalog entries have unknown quality for this task.",
   ].join("\n\n");
-}).join("\n\n");
+})].join("\n\n");
 
 for (const [name, generated] of [["PRICING_SOURCES.md", pricing], ["MODEL_TIERS.md", tiers]]) {
   const file = `../${name}`;

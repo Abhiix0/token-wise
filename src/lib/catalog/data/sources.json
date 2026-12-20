@@ -568,5 +568,17 @@
     ],
     "claims": "The cookbook invokes Sonnet 5.5 to extract relevant clauses from a given document for a query.",
     "limitations": "The published evaluation example uses older models. Only the exact-model demonstration supports this classification."
+  },
+  {
+    "id": "openai-sol",
+    "provider": "openai",
+    "title": "GPT-6.2 Sol API model card",
+    "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+    "checkedAt": "2026-12-20",
+    "models": [
+      "gpt-6.2-sol"
+    ],
+    "claims": "Publishes the separate 922,000-token input limit, 1,050,000-token combined context and 128,000-token output limit.",
+    "limitations": "Default text API limits. Request overhead and endpoint constraints can further reduce usable token budgets."
   }
 ]

@@ -7,7 +7,7 @@
     "name": "GPT-6.3 Astra",
     "availability": "active",
     "productTier": "flagship",
-    "version": "2026-12-19.3",
+    "version": "2026-12-20.1",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "input-banded",
@@ -182,8 +182,8 @@
     "name": "GPT-6.2 Sol",
     "availability": "active",
     "productTier": "balanced",
-    "version": "2026-12-19.3",
-    "checkedAt": "2026-12-19",
+    "version": "2026-12-20.1",
+    "checkedAt": "2026-12-20",
     "pricing": {
       "mode": "input-banded",
       "currency": "USD",
@@ -270,7 +270,7 @@
     },
     "capabilities": {
       "context": 1050000,
-      "maxInput": null,
+      "maxInput": 922000,
       "maxOutput": 128000,
       "contextKind": "combined",
       "tasks": [
@@ -288,7 +288,8 @@
       "restrictions": "Text-generation scope. Limits refer to documented default inference.",
       "sources": [
         "openai-models",
-        "openai-reasoning"
+        "openai-reasoning",
+        "openai-sol"
       ]
     },
     "caching": {
@@ -361,7 +362,7 @@
     "name": "GPT-6.1 Terra",
     "availability": "active",
     "productTier": "additional",
-    "version": "2026-12-19.3",
+    "version": "2026-12-20.1",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "input-banded",
@@ -540,7 +541,7 @@
     "name": "GPT-6 Luna",
     "availability": "active",
     "productTier": "economical",
-    "version": "2026-12-19.3",
+    "version": "2026-12-20.1",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "input-banded",

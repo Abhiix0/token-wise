@@ -1,3 +1,4 @@
+import { catalog } from "../../src/lib/catalog/catalog";
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
@@ -14,7 +15,7 @@ async function screenshot(page: Page, filename: string) {
 async function analyze(page: Page, monthlyRequests: number) {
   const id = "private-workload-id";
   const reviewed = {
-    version: 1, catalogVersion: "2026-12-19.3",
+    version: 1, catalogVersion: catalog.version,
     workloads: [{ id, providerId: "anthropic", modelId: "anthropic.claude-opus-5-5",
       monthlyRequests, averageInputTokens: 1000, averageOutputTokens: 100, task: "code",
       quality: monthlyRequests > 1000 ? "good-enough" : "cheapest-that-works",

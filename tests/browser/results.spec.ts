@@ -1,8 +1,9 @@
+import { catalog } from "../../src/lib/catalog/catalog";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { join } from "node:path";
 
-const catalogVersion = "2026-12-19.3";
+const catalogVersion = catalog.version;
 const base = {
   id: "code-example", providerId: "anthropic", modelId: "anthropic.claude-opus-5-5",
   monthlyRequests: 1_000_000, averageInputTokens: 1000, averageOutputTokens: 100, task: "code",

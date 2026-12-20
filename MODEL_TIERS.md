@@ -2,6 +2,8 @@
 
 ## Classification method
 
+The [December 20 P07A audit](docs/P07A_CATALOG_AUDIT.md) retains the evidence-backed task classifications and records the unresolved middle-tier coverage for DeepSeek and Groq. Product tier and task quality are separate judgments.
+
 Catalog placements apply to a model and task together. Provider product tier describes a provider's lineup and availability. Task quality describes a reviewed use case. A balanced model can be capable for code and have unknown quality for summarization.
 
 **Frontier** identifies a documented top-capability option for demanding work in the relevant family or evaluation. **Capable** marks a documented fit for ordinary or scoped workloads. **Economical** identifies a cost- or latency-sensitive model with task-specific evidence. We require evidence tied to the model and task for every placement. A published evaluation or a specific provider-described intended use can support a placement. A price, parameter count, feature checkbox, or generic marketing claim alone is insufficient.
@@ -11,6 +13,8 @@ Published evaluations record results for a particular configuration. The tier is
 The source register in [PRICING_SOURCES.md](PRICING_SOURCES.md) records verification dates, model identifiers, source claims and evidence limits.
 
 <!-- Generated from validated catalog data -->
+
+Catalog **2026-12-20.1**.
 
 ## Chat
 

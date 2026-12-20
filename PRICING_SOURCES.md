@@ -2,6 +2,8 @@
 
 ## Verification method and calculation scope
 
+The [December 20 P07A audit](docs/P07A_CATALOG_AUDIT.md) reviewed the official pricing sources across six provider families. This release adds Sol's independent input cap with model-specific evidence. The December 19 record below describes the earlier snapshot.
+
 On December 19, 2026, the official documents were inspected for current model IDs, production status, paid standard text rates, cache and batch conditions, and token limits. Model pages were cross-checked against pricing tables and feature guides when relevant. Availability here reflects published API documentation. Account-specific access, billing invoices and live authenticated API calls were outside the verification.
 
 All catalog prices preserve the source decimal precision. Where a provider documents a percentage instead of a separate rate table, the catalog records the exact decimal result of that source-backed factor, limited to the named service. This applies to Mistral and Groq batch rates and to Anthropic batch cache modifiers. The Groq model cards display cached input at two decimal places. Confirm effective billing precision and model-specific cache minimums before using those rates for a savings estimate.
@@ -20,13 +22,15 @@ Mistral's current preview-only 5 Flash and Nano endpoints and deprecated Medium 
 
 <!-- Generated from validated catalog data -->
 
-Catalog **2026-12-19.3**. All token prices below use **USD per million tokens**, except where storage explicitly uses million token-hours.
+Catalog **2026-12-20.1**. All token prices below use **USD per million tokens**, except where storage explicitly uses million token-hours.
 
 ## OpenAI
 
 ### GPT-6.3 Astra
 
-API ID `gpt-6.3-astra` · Developer OpenAI · Product tier flagship · Checked 2026-12-19
+Catalog ID `openai.gpt-6.3-astra` · API ID `gpt-6.3-astra` · Developer OpenAI · active · Product tier flagship · Checked 2026-12-19
+
+Token limits — context 1,050,000 (combined), input 922,000, output 128,000. Vision supported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 Rates apply to the whole request according to total input tokens, including cache reads. Request-level input lengths are required.
 
@@ -44,7 +48,9 @@ Fast, Ultrafast, Flex, background processing, regional premiums, tools and image
 
 ### GPT-6.2 Sol
 
-API ID `gpt-6.2-sol` · Developer OpenAI · Product tier balanced · Checked 2026-12-19
+Catalog ID `openai.gpt-6.2-sol` · API ID `gpt-6.2-sol` · Developer OpenAI · active · Product tier balanced · Checked 2026-12-20
+
+Token limits — context 1,050,000 (combined), input 922,000, output 128,000. Vision supported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 Rates apply to the whole request according to total input tokens, including cache reads. Request-level input lengths are required.
 
@@ -52,7 +58,7 @@ Rates apply to the whole request according to total input tokens, including cach
 
 - input > 272,000 tokens — Standard input $4 / output $15. cached input $0.20, 30-minute write $5, 720-minute write $10. batch input $2 / output $7.50, cached input $0.10, 30-minute write $2.50, 720-minute write $5.
 
-Price sources — [openai-pricing](https://developers.openai.com/api/docs/pricing). Limits and capabilities — [openai-models](https://developers.openai.com/api/docs/models), [openai-reasoning](https://developers.openai.com/api/docs/guides/reasoning).
+Price sources — [openai-pricing](https://developers.openai.com/api/docs/pricing). Limits and capabilities — [openai-models](https://developers.openai.com/api/docs/models), [openai-reasoning](https://developers.openai.com/api/docs/guides/reasoning), [openai-sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol).
 
 Cache — Minimum 1,024 tokens. 30-minute default and 12-hour minimum in Responses API. Exact prefix, subject to breakpoint and endpoint rules. Write prices replace ordinary input rates. [openai-pricing](https://developers.openai.com/api/docs/pricing), [openai-caching](https://developers.openai.com/api/docs/guides/prompt-caching).
 
@@ -62,7 +68,9 @@ Fast, Ultrafast, Flex, background processing, regional premiums, tools and image
 
 ### GPT-6.1 Terra
 
-API ID `gpt-6.1-terra` · Developer OpenAI · Product tier additional · Checked 2026-12-19
+Catalog ID `openai.gpt-6.1-terra` · API ID `gpt-6.1-terra` · Developer OpenAI · active · Product tier additional · Checked 2026-12-19
+
+Token limits — context 1,050,000 (combined), input unverified, output 128,000. Vision supported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 Rates apply to the whole request according to total input tokens, including cache reads. Request-level input lengths are required.
 
@@ -80,7 +88,9 @@ Fast, Ultrafast, Flex, background processing, regional premiums, tools and image
 
 ### GPT-6 Luna
 
-API ID `gpt-6-luna` · Developer OpenAI · Product tier economical · Checked 2026-12-19
+Catalog ID `openai.gpt-6-luna` · API ID `gpt-6-luna` · Developer OpenAI · active · Product tier economical · Checked 2026-12-19
+
+Token limits — context 1,050,000 (combined), input unverified, output 128,000. Vision supported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 Rates apply to the whole request according to total input tokens, including cache reads. Request-level input lengths are required.
 
@@ -100,7 +110,9 @@ Fast, Ultrafast, Flex, background processing, regional premiums, tools and image
 
 ### Claude Fable 5.2
 
-API ID `claude-fable-5-2` · Developer Anthropic · Product tier flagship · Checked 2026-12-19
+Catalog ID `anthropic.claude-fable-5-2` · API ID `claude-fable-5-2` · Developer Anthropic · active · Product tier flagship · Checked 2026-12-19
+
+Token limits — context 1,000,000 (combined), input unverified, output 128,000. Vision supported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 Direct Claude API text tokens at standard processing speed.
 
@@ -116,7 +128,9 @@ Tool use, data residency, fast mode, and beta extended batch output are excluded
 
 ### Claude Opus 5.5
 
-API ID `claude-opus-5-5` · Developer Anthropic · Product tier additional · Checked 2026-12-19
+Catalog ID `anthropic.claude-opus-5-5` · API ID `claude-opus-5-5` · Developer Anthropic · active · Product tier additional · Checked 2026-12-19
+
+Token limits — context 1,000,000 (combined), input unverified, output 128,000. Vision supported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 Direct Claude API text tokens at standard processing speed.
 
@@ -132,7 +146,9 @@ Tool use, data residency, fast mode, and beta extended batch output are excluded
 
 ### Claude Sonnet 5.5
 
-API ID `claude-sonnet-5-5` · Developer Anthropic · Product tier balanced · Checked 2026-12-19
+Catalog ID `anthropic.claude-sonnet-5-5` · API ID `claude-sonnet-5-5` · Developer Anthropic · active · Product tier balanced · Checked 2026-12-19
+
+Token limits — context 1,000,000 (combined), input unverified, output 128,000. Vision supported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 Direct Claude API text tokens at standard processing speed.
 
@@ -148,7 +164,9 @@ Tool use, data residency, fast mode, and beta extended batch output are excluded
 
 ### Claude Haiku 5.5
 
-API ID `claude-haiku-5-5` · Developer Anthropic · Product tier economical · Checked 2026-12-19
+Catalog ID `anthropic.claude-haiku-5-5` · API ID `claude-haiku-5-5` · Developer Anthropic · active · Product tier economical · Checked 2026-12-19
+
+Token limits — context 1,000,000 (combined), input unverified, output 128,000. Vision supported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 All input tokens, including cache reads and writes, determine the whole-request band at 100,000 tokens. Request-level lengths are required.
 
@@ -168,7 +186,9 @@ Tool use, data residency, fast mode, and beta extended batch output are excluded
 
 ### Gemini Carbon
 
-API ID `gemini-4-carbon` · Developer Google DeepMind · Product tier flagship · Checked 2026-12-19
+Catalog ID `google.gemini-4-carbon` · API ID `gemini-4-carbon` · Developer Google DeepMind · active · Product tier flagship · Checked 2026-12-19
+
+Token limits — context 1,048,576 (combined), input unverified, output 65,536. Vision supported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 Gemini Developer API paid tier. Default text inference; output price includes thinking tokens.
 
@@ -186,7 +206,9 @@ Google announces a Gemini 4 cache-write and lifetime change for 2027-01-12. This
 
 ### Gemini Neon
 
-API ID `gemini-4-neon` · Developer Google DeepMind · Product tier balanced · Checked 2026-12-19
+Catalog ID `google.gemini-4-neon` · API ID `gemini-4-neon` · Developer Google DeepMind · active · Product tier balanced · Checked 2026-12-19
+
+Token limits — context 1,048,576 (combined), input unverified, output 65,536. Vision supported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 Gemini Developer API paid tier. Default text inference; output price includes thinking tokens.
 
@@ -204,7 +226,9 @@ Google announces a Gemini 4 cache-write and lifetime change for 2027-01-12. This
 
 ### Gemini 3.5 Flash-Lite
 
-API ID `gemini-3.5-flash-lite` · Developer Google DeepMind · Product tier economical · Checked 2026-12-19
+Catalog ID `google.gemini-3.5-flash-lite` · API ID `gemini-3.5-flash-lite` · Developer Google DeepMind · active · Product tier economical · Checked 2026-12-19
+
+Token limits — context unverified (separate), input 1,048,576, output 65,536. Vision supported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 Gemini Developer API paid tier. Default text inference; output price includes thinking tokens.
 
@@ -222,7 +246,9 @@ Grounding, tools, free tier, flex, priority, Vertex AI, and long decode are excl
 
 ### Mistral Large 4
 
-API ID `mistral-large-4-0` · Developer Mistral AI · Product tier flagship · Checked 2026-12-19
+Catalog ID `mistral.mistral-large-4-0` · API ID `mistral-large-4-0` · Developer Mistral AI · active · Product tier flagship · Checked 2026-12-19
+
+Token limits — context 1,000,000 (combined), input unverified, output unverified. Vision supported, tools supported, structured output supported. Reasoning billing: unknown. Text-generation scope. Limits refer to documented default inference.
 
 Global USD text inference. Batch text rates use the documented 50% factor.
 
@@ -238,7 +264,9 @@ Regional premiums, non-text inference and reasoning-token detail are excluded.
 
 ### Mistral Small 4
 
-API ID `mistral-small-4-0-26-03` · Developer Mistral AI · Product tier balanced · Checked 2026-12-19
+Catalog ID `mistral.mistral-small-4-0-26-03` · API ID `mistral-small-4-0-26-03` · Developer Mistral AI · active · Product tier balanced · Checked 2026-12-19
+
+Token limits — context 256,000 (combined), input unverified, output unverified. Vision supported, tools supported, structured output supported. Reasoning billing: unknown. Text-generation scope. Limits refer to documented default inference.
 
 Global USD text inference. Batch text rates use the documented 50% factor.
 
@@ -254,7 +282,9 @@ Regional premiums, non-text inference and reasoning-token detail are excluded.
 
 ### Ministral 3 (3B)
 
-API ID `ministral-3-3b-25-12` · Developer Mistral AI · Product tier economical · Checked 2026-12-19
+Catalog ID `mistral.ministral-3-3b-25-12` · API ID `ministral-3-3b-25-12` · Developer Mistral AI · active · Product tier economical · Checked 2026-12-19
+
+Token limits — context 256,000 (combined), input unverified, output unverified. Vision supported, tools supported, structured output supported. Reasoning billing: unknown. Text-generation scope. Limits refer to documented default inference.
 
 Global USD text inference. Batch text rates use the documented 50% factor.
 
@@ -272,7 +302,9 @@ Regional premiums, non-text inference and reasoning-token detail are excluded.
 
 ### DeepSeek V4 Pro
 
-API ID `deepseek-v4-pro` · Developer DeepSeek · Product tier flagship · Checked 2026-12-19
+Catalog ID `deepseek.deepseek-v4-pro` · API ID `deepseek-v4-pro` · Developer DeepSeek · active · Product tier flagship · Checked 2026-12-19
+
+Token limits — context 1,048,576 (combined), input unverified, output 393,216. Vision unsupported, tools supported, structured output unverified. Reasoning billing: output-tokens. JSON object mode and tool calls are documented. Strict structured output is not represented.
 
 Peak is 01:00–04:00 and 06:00–10:00 UTC on weekdays excluding Chinese public holidays. Off-peak covers all other times. Traffic schedule is required.
 
@@ -290,7 +322,9 @@ Two distinct direct API models. Baseline and cache need peak/off-peak usage allo
 
 ### DeepSeek V4.1 Flash
 
-API ID `deepseek-flash` · Developer DeepSeek · Product tier economical · Checked 2026-12-19
+Catalog ID `deepseek.deepseek-flash` · API ID `deepseek-flash` · Developer DeepSeek · active · Product tier economical · Checked 2026-12-19
+
+Token limits — context 1,048,576 (combined), input unverified, output 393,216. Vision supported, tools supported, structured output unverified. Reasoning billing: output-tokens. JSON object mode and tool calls are documented. Strict structured output is not represented.
 
 Peak is 01:00–04:00 and 06:00–10:00 UTC on weekdays excluding Chinese public holidays. Off-peak covers all other times. Traffic schedule is required.
 
@@ -310,7 +344,9 @@ Two distinct direct API models. Baseline and cache need peak/off-peak usage allo
 
 ### GPT-OSS 120B
 
-API ID `openai/gpt-oss-120b` · Developer OpenAI · Product tier flagship · Checked 2026-12-19
+Catalog ID `groq.openai.gpt-oss-120b` · API ID `openai/gpt-oss-120b` · Developer OpenAI · active · Product tier flagship · Checked 2026-12-19
+
+Token limits — context 131,072 (combined), input unverified, output 65,536. Vision unsupported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 GroqCloud standard developer text rates. Batch prices use the documented 50% factor.
 
@@ -326,7 +362,9 @@ Groq serves the model and bills usage. OpenAI develops the weights.
 
 ### GPT-OSS 20B
 
-API ID `openai/gpt-oss-20b` · Developer OpenAI · Product tier economical · Checked 2026-12-19
+Catalog ID `groq.openai.gpt-oss-20b` · API ID `openai/gpt-oss-20b` · Developer OpenAI · active · Product tier economical · Checked 2026-12-19
+
+Token limits — context 131,072 (combined), input unverified, output 65,536. Vision unsupported, tools supported, structured output supported. Reasoning billing: output-tokens. Text-generation scope. Limits refer to documented default inference.
 
 GroqCloud standard developer text rates. Batch prices use the documented 50% factor.
 
@@ -513,5 +551,9 @@ Groq serves the model and bills usage. OpenAI develops the weights.
 - `anthropic-sonnet-documents` · Anthropic · [Summarization with Claude](https://platform.claude.com/cookbook/capabilities-summarization-guide) · Checked 2026-12-19.
   Models: `claude-sonnet-5-5`.
   Claims: The cookbook invokes Sonnet 5.5 to extract relevant clauses from a given document for a query. Limitations: The published evaluation example uses older models. Only the exact-model demonstration supports this classification.
+
+- `openai-sol` · OpenAI · [GPT-6.2 Sol API model card](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · Checked 2026-12-20.
+  Models: `gpt-6.2-sol`.
+  Claims: Publishes the separate 922,000-token input limit, 1,050,000-token combined context and 128,000-token output limit. Limitations: Default text API limits. Request overhead and endpoint constraints can further reduce usable token budgets.
 
 <!-- End generated catalog data -->

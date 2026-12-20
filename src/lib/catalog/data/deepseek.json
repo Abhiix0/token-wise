@@ -7,7 +7,7 @@
     "name": "DeepSeek V4 Pro",
     "availability": "active",
     "productTier": "flagship",
-    "version": "2026-12-19.3",
+    "version": "2026-12-20.1",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "scheduled",
@@ -131,7 +131,7 @@
     "name": "DeepSeek V4.1 Flash",
     "availability": "active",
     "productTier": "economical",
-    "version": "2026-12-19.3",
+    "version": "2026-12-20.1",
     "checkedAt": "2026-12-19",
     "pricing": {
       "mode": "scheduled",
