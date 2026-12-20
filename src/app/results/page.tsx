@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Ripple } from "@/components/visuals/ripple";
 import { catalog } from "@/lib/catalog/catalog";
 import { listActiveProviders } from "@/lib/catalog/queries";
 import { waterfallStep } from "@/lib/engine/reconciliation";
 import { decimal } from "@/lib/engine/decimal";
-import { reportOrigin, reportStore } from "@/lib/server/reports/store";
+import { reportAccess } from "@/lib/server/reports/store";
 import { LiveResults } from "@/components/results/live-results";
 import { Waterfall } from "@/components/results/waterfall";
 import { annualSavings, dollars, example, monthlySavings, optimized, reduction } from "@/lib/fixtures/example";
@@ -28,7 +29,7 @@ function illustratedWaterfall() {
 export default async function ResultsPage({ searchParams }: { searchParams: Promise<{ example?: string | string[] }> }) {
   if ((await searchParams).example !== "1") {
     const providers = new Map(listActiveProviders().map(({ id, name }) => [id, name]));
-    const reportsEnabled = Boolean(reportOrigin() && reportStore() && (process.env.REPORTS_IP_SECRET?.length ?? 0) >= 32);
+    const reportsEnabled = reportAccess(await headers()).status === "enabled";
     return <LiveResults reportsEnabled={reportsEnabled} catalog={{
       version: catalog.version,
       models: Object.fromEntries(catalog.models.map(({ id, name, provider, checkedAt }) =>

@@ -155,7 +155,7 @@ async function verifyRecovery() {
 }
 
 async function verifyBrowser() {
-  const env = { ...process.env, CI: "1", TOKENWISE_REPORTS_DB_TEST: "1", TOKENWISE_ORIGIN: "http://127.0.0.1:3100",
+  const env = { ...process.env, CI: "1", TOKENWISE_REPORTS_DB_TEST: "1", TOKENWISE_ORIGIN: "http://127.0.0.1:3100/",
     REPORTS_LOCAL_RPC_ORIGIN: origin, REPORTS_LOCAL_RPC_JWT: service, REPORTS_IP_SECRET: hash(),
     INTAKE_SUPABASE_PROJECT: "", INTAKE_SUPABASE_SECRET_KEY: "", GROQ_API_KEY: "", RESEND_API_KEY: "", RESEND_FROM: "", VERCEL: "" };
   await new Promise((resolve, reject) => {

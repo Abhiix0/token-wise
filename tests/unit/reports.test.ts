@@ -3,7 +3,7 @@ import { catalog } from "../../src/lib/catalog/catalog";
 import { publicIdSchema, publicReportSchema } from "../../src/lib/domain/public-report";
 import { publicSummary } from "../../src/lib/results/report-summary";
 import { emailContent, sendResend } from "../../src/lib/server/reports/email";
-import { reportOrigin } from "../../src/lib/server/reports/store";
+import { reportAccess, reportOrigin } from "../../src/lib/server/reports/store";
 import { ingressFingerprint } from "../../src/lib/server/intake-ledger";
 import { projectReport, reportHandoff } from "../../src/lib/server/reports/project-report";
 
@@ -132,5 +132,27 @@ it("fails closed on Vercel previews and untrusted standalone ingress", () => {
     expect(ingressFingerprint(request, "synthetic")).toMatch(/^[a-f0-9]{64}$/);
     vi.stubEnv("VERCEL", "");
     expect(ingressFingerprint(request, "synthetic")).toBeNull();
+  } finally { vi.unstubAllEnvs(); }
+});
+
+it("normalizes a canonical root URL and requires the same trusted mutation inputs for availability", () => {
+  try {
+    const origin = "https://tokenwise.example";
+    const headers = new Headers({ host: "tokenwise.example", "x-vercel-forwarded-for": "192.0.2.1" });
+    vi.stubEnv("TOKENWISE_ORIGIN", origin + "/");
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("INTAKE_SUPABASE_PROJECT", "a".repeat(20));
+    vi.stubEnv("INTAKE_SUPABASE_SECRET_KEY", "sb_secret_synthetic");
+    vi.stubEnv("REPORTS_IP_SECRET", "a".repeat(32));
+    expect(reportAccess(headers)).toMatchObject({ status: "enabled", origin });
+    expect(reportAccess(new Headers({ host: "other.example" })).status).toBe("host-mismatch");
+    expect(reportAccess(new Headers({ host: "tokenwise.example" })).status).toBe("fingerprint-unavailable");
+    vi.stubEnv("REPORTS_IP_SECRET", "a".repeat(513));
+    expect(reportAccess(headers).status).toBe("fingerprint-unavailable");
+    for (const suffix of ["/results", "//", "/?x=1", "/#", "/./"]) {
+      vi.stubEnv("TOKENWISE_ORIGIN", origin + suffix);
+      expect(reportAccess(headers).status).toBe("origin-unavailable");
+    }
   } finally { vi.unstubAllEnvs(); }
 });

@@ -8,7 +8,7 @@ export type IntakeLedger = {
   settle(id: string, micros: number): Promise<void>;
 };
 
-export function ingressFingerprint(request: Request, key: string) {
+export function ingressFingerprint(request: { headers: Pick<Headers, "get"> }, key: string) {
   // The ingress must overwrite this header. A standalone origin cannot authenticate it.
   if (process.env.VERCEL !== "1" || (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production")) return null;
   const address = request.headers.get("x-vercel-forwarded-for")?.trim().toLowerCase();

@@ -5,7 +5,7 @@ import { conversionState } from "../../results/presentation";
 import { BodyTooLarge, readJson } from "../request-body";
 import { deliverReport } from "./email";
 import { projectReport, reportHandoff } from "./project-report";
-import { recordDigest, reportFingerprint, reportOrigin, reportStore, reportUrl } from "./store";
+import { recordDigest, reportAccess, reportUrl } from "./store";
 
 const contactSchema = z.strictObject({
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
@@ -27,12 +27,11 @@ export async function handleReport(request: Request, action: "save" | "email" | 
   try { body = await readJson(request, action === "save" ? 67_584 : 1024); }
   catch (error) { return fail(error instanceof BodyTooLarge ? 413 : 400, "Supply a valid report request."); }
 
-  const origin = reportOrigin();
-  const store = reportStore();
-  if (!origin || !store) return unavailable();
+  const access = reportAccess(request.headers);
+  if (access.status === "host-mismatch") return fail(403, "Submit from the configured TokenWise site.");
+  if (access.status !== "enabled") return unavailable();
+  const { origin, store, fingerprint } = access;
   if (request.headers.get("origin") !== origin) return fail(403, "Submit from the configured TokenWise site.");
-  const fingerprint = reportFingerprint(request);
-  if (!fingerprint) return unavailable();
 
   if (action !== "save") {
     const input = retry.safeParse(body);

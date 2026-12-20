@@ -7,8 +7,9 @@ const stamp = z.string().min(32).max(512);
 export function reportOrigin() {
   if (process.env.VERCEL === "1" && process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") return null;
   try {
-    const url = new URL(process.env.TOKENWISE_ORIGIN ?? "");
-    if (url.origin !== process.env.TOKENWISE_ORIGIN ||
+    const configured = process.env.TOKENWISE_ORIGIN ?? "";
+    const url = new URL(configured);
+    if ((configured !== url.origin && configured !== url.origin + "/") ||
       !(url.protocol === "https:" || (url.protocol === "http:" && url.hostname === "127.0.0.1"))) return null;
     return url.origin;
   } catch { return null; }
@@ -24,11 +25,22 @@ function localRpc() {
   return /^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(value ?? "") ? value : null;
 }
 
-export function reportFingerprint(request: Request) {
+function reportFingerprint(headers: Pick<Headers, "get">) {
   const secret = stamp.safeParse(process.env.REPORTS_IP_SECRET);
   if (!secret.success) return null;
   if (localRpc()) return createHmac("sha256", secret.data).update("local-loopback").digest("hex");
-  return ingressFingerprint(request, secret.data);
+  return ingressFingerprint({ headers }, secret.data);
+}
+
+export function reportAccess(headers: Pick<Headers, "get">) {
+  const origin = reportOrigin();
+  if (!origin) return { status: "origin-unavailable" } as const;
+  if (headers.get("host") !== new URL(origin).host) return { status: "host-mismatch" } as const;
+  const store = reportStore();
+  if (!store) return { status: "store-unavailable" } as const;
+  const fingerprint = reportFingerprint(headers);
+  if (!fingerprint) return { status: "fingerprint-unavailable" } as const;
+  return { status: "enabled", origin, store, fingerprint } as const;
 }
 
 export function recordDigest(value: string) {
