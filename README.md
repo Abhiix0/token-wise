@@ -88,12 +88,14 @@ Review an analysis, choose **Save report**, and acknowledge that anyone with the
 
 For hosted operation, apply the intake ledger migration and then the public reports migration through the Supabase migration workflow. Set the existing server-only Supabase settings, `REPORTS_IP_SECRET` and the canonical HTTPS `TOKENWISE_ORIGIN`. Set `RESEND_API_KEY` and `RESEND_FROM` for a verified sender. Configure the existing P03 variables separately for authenticated Groq extraction. Use `npm run test:reports:db` for disposable local PostgreSQL and PostgREST. Add `-- --browser` after `npm run build` and Chromium installation for the browser integration. The test adapter accepts only loopback origins and is disabled on Vercel.
 
-## P06 deployment and evidence
+## Deployment and evidence
 
-TokenWise is designed for engineering leads who own the monthly LLM API bill for an early-stage AI product. The [release runbook](docs/RELEASE.md) covers deployment, secure configuration, migrations and acceptance. The public deployment and demo URLs are pending owner setup and recording.
+TokenWise is designed for engineering leads who own the monthly LLM API bill for an early-stage AI product. The [release runbook](docs/RELEASE.md) covers deployment, secure configuration, migrations and acceptance. The [production application](https://token-wise-three.vercel.app/) is live. The owner-recorded demo link is pending. [Production evidence](docs/PRODUCTION_VERIFICATION.md) distinguishes historical hosted checks from current smoke verification.
 
 | Results | Public report | Social preview |
 | --- | --- | --- |
 | [Live results](docs/screenshots/p06-live-save.png) | [Mobile report](docs/screenshots/p06-public-360.png) | [Generated card](docs/screenshots/p06-og.png) |
 
 The engine uses exact decimals so subtotals reconcile across stacked optimizations. Independent validation makes extraction useful without making it responsible for pricing. Per-task evidence enables narrower claims than a universal quality ranking. Immutable snapshots retain checked prices and assumptions when the catalog changes. The public projection lets visitors share an analysis without sharing their contact details. Atomic admission and delivery controls cap paid requests across concurrent server instances.
+
+The current catalog contains 18 models across six provider families. The [P07A catalog audit](docs/P07A_CATALOG_AUDIT.md) explains the remaining DeepSeek and Groq middle-tier coverage gaps. The historical Resend test verified one authorized inbox on the onboarding domain. General public delivery remains unverified.

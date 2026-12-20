@@ -43,6 +43,8 @@ Platform references [Vercel environment variables](https://vercel.com/docs/envir
 
 ## Catalog review
 
+See the [P07A catalog audit](P07A_CATALOG_AUDIT.md) for the current snapshot and the [production verification record](PRODUCTION_VERIFICATION.md) for the hosted evidence. The December 19 note below records the P06 baseline.
+
 December 19 spot checks covered the documented pricing and lineup across the six provider families and the GPT OSS 20B extraction rate and limit. The release retains snapshot `2026-12-19.3`. Reconfirm the full source register for the owner-confirmed submission week, particularly account access, context bands, cache and batch eligibility, and any new GA endpoints. No authenticated billing data was inspected.
 
 [OpenAI pricing](https://developers.openai.com/api/docs/pricing), [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing), [Gemini Neon rates](https://aistudio.google.com/docs/models/gemini-4-neon), [Mistral pricing](https://docs.mistral.ai/inference/pricing), [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing/), [Groq extraction model](https://console.groq.com/docs/model/openai/gpt-oss-20b).

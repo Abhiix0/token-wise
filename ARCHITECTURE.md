@@ -120,3 +120,7 @@ flowchart LR
 ```
 
 Next.js supplies routes and server rendering for public previews, and TypeScript plus runtime validation enforce boundaries between reviewed input, internal analysis and the public view. Individual RPCs time out after 4.5 seconds and Resend after seven seconds. The intake ledger reserves worst-case usage against a $4 UTC ceiling below the assessment's $5 limit. At 10,000 reports per day, measure lock wait, report size, PostgREST latency and write amplification before splitting locks by quota key. A durable delivery worker could isolate outbound latency, and public render caching would need a deliberate revocation policy. This volume has not been load-tested.
+
+## P07A catalog compatibility
+
+The December 20 audit added GPT-6.2 Sol's independent 922,000-token input cap as catalog metadata. The shared workload validator checks the current model's limits and candidate eligibility checks each cohort against the candidate limits before cost comparison. The release keeps its stable IDs and pricing equations. Versioned drafts may be reviewed and reanalyzed against the current catalog. Saved public reports read their persisted schema-versioned snapshots, so updated limits do not reprice a saved report. The Groq reserve remains independently bounded by the full documented context and configured completion ceiling at uncached rates.

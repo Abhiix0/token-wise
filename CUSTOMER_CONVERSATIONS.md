@@ -13,6 +13,10 @@ Three genuine conversations are pending. Recruit developers, technical founders,
 - Which workload details would you share with a tool? Which would you keep private?
 - Tell me how you would use a report like this in a real decision.
 
+## December 20 interview 1 plan
+
+Allow two minutes for role and production AI usage, three for monthly spend and the last unexpected bill, three for the model-switching and verification workflow, three for a reaction to a synthetic TokenWise report, and one to four for suggestions and permission to quote. Ask what would make or break trust in the report before explaining its assumptions. Record the interview only after receiving genuine owner notes. The first conversation remains pending.
+
 ## Entry template
 
 For each participant, record permitted name or initials, role, stage, approximate monthly spend, at least three genuine direct quotes, one surprising insight, and the resulting product decision. Each final entry should be 150–300 words. Keep actual notes separate until the participant approves the attribution.

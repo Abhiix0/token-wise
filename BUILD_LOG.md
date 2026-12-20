@@ -35,3 +35,20 @@ Added the server-authoritative snapshot projection, immutable report persistence
 ## P06 engineering record
 
 Implemented versioned report assumptions, shared partial-savings presentation, reload recovery, bounded replay and outbound email control, and CI ledger coverage. Dates are traceable to Git. Owner hours, release date, firsthand reflections, and any other genuine daily entries remain pending confirmation.
+
+## Day 3 — 2026-12-20
+
+**Hours worked:** Pending owner confirmation of actual hours.
+
+**Shipped today:**
+- Audited official prices and model limits, corrected the Sol input cap, and recorded historical production evidence.
+- Added catalog, financial, and AI budget regressions.
+
+**Learned:**
+- An input cap can be independently binding below a model's combined context. Hosted aliases and preview pricing need separate eligibility checks.
+
+**Stuck on:**
+- DeepSeek direct and Groq do not publish a qualifying third tier under the current criteria. Genuine interview notes and actual hours are pending.
+
+**Tomorrow:**
+- Review production layout stability and owner-provided customer evidence in the next authorized phase.

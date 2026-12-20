@@ -113,3 +113,7 @@ Run `npm test` for unit regressions, `npm run test:browser` after a production b
 | `tests/browser/reports.spec.ts` | Review and save, private consent, response loss/reload recovery, clipboard and dynamic metadata. Real disposable PostgreSQL and PostgREST with Chromium. |
 | `scripts/test-intake-ledger.mjs`, `scripts/test-reports-db.mjs` | Concurrent budgets, permissions, transactional writes, replay and delivery bounds. Real disposable PostgreSQL. |
 | `tests/unit/workload.test.ts`, `tests/unit/example.test.ts` | Workload validation and static example integrity. Synthetic or illustrative data. |
+
+## P07A pricing and compatibility coverage
+
+Run `npm test` for 135 Vitest regressions, including the independent Sol input boundary, a frozen replacement/cache/batch calculation, and extraction reserve coverage against the catalog's standard Groq rates. Existing synthetic routing and Meterline tests are independent of live prices. Browser fixtures read the active catalog version. Use `npm run test:reports:db -- --browser` and the isolated `node scripts/test-intake-ledger.mjs` procedure for real disposable database verification. Public production reads, historical hosted evidence, and local tests are recorded separately in [production verification](docs/PRODUCTION_VERIFICATION.md).

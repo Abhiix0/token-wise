@@ -66,3 +66,7 @@ Real reviewed workloads now reach live results without email, login or AI config
 ## P06 acceptance
 
 The [release runbook](docs/RELEASE.md) records the six-feature implementation and local verification matrix. Hosted tests and mobile Lighthouse require an authorized deployment. The original assessment PDF, release date, genuine interviews, daily hours, retrospective answers, and real demo link are pending owner evidence. The observed Git history contains one calendar date before P06. Confirm the assessment window before counting qualifying days. Submission requires separate owner approval.
+
+## P07A verified against the original assessment
+
+The [P07A audit matrix](docs/P07A_CATALOG_AUDIT.md) references the original PDF and distinguishes verified features from remaining gaps. The owner confirmed December 18, 2026 as the release date. The PDF's deadline formula gives December 24, 2026 at 11:59 PM IST. Six families are represented. DeepSeek direct and Groq still lack a documented middle tier. Owner interview notes, exact daily hours, retrospective, accessible demo and genuine multi-day work remain pending.
