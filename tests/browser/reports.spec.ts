@@ -93,7 +93,7 @@ test("anonymous save, social preview and consultation work with sessionStorage d
     await expect(publicPage.getByText("Report link copied.")).toBeVisible();
     expect(await publicPage.evaluate(() => navigator.clipboard.readText())).toBe(url);
     await screenshot(publicPage, "p06-public-1440.png");
-    for (const width of [360, 390, 768, 1024, 1440]) {
+    for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
       await publicPage.setViewportSize({ width, height: 900 });
       expect(await publicPage.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }

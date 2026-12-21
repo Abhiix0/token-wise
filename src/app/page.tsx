@@ -23,8 +23,8 @@ export default function LandingPage() {
           <h1>Find the hidden<br className="hero-break"/> cost in your <em>AI stack.</em></h1>
           <p className="lede">Analyze your LLM workload, discover cheaper models, and estimate savings through smarter routing, caching, and batch processing.</p>
           <div className="actions">
-            <Link className="button" href="/optimizer">Analyze My Workload <ArrowUpRight size={20} aria-hidden="true"/></Link>
-            <Link className="text-action" href="/results?example=1">Explore Example <ArrowRight size={18} aria-hidden="true"/></Link>
+            <Link className="button" href="/optimizer" prefetch={false}>Analyze My Workload <ArrowUpRight size={20} aria-hidden="true"/></Link>
+            <Link className="text-action" href="/results?example=1" prefetch={false}>Explore Example <ArrowRight size={18} aria-hidden="true"/></Link>
           </div>
         </div>
         <figure className="hero-visual">
@@ -48,7 +48,7 @@ export default function LandingPage() {
         <ol className="steps">
           <li><strong>Describe your workload</strong><p>Start with request volumes, token counts, and the work your models do.</p></li>
           <li><strong>Review the inputs</strong><p>Check the model, quality requirement, and how much traffic could use caching or batching.</p></li>
-          <li><strong>Compare the options</strong><p>The planned analysis will show estimated changes to monthly spend and the assumptions behind them.</p></li>
+          <li><strong>Compare the options</strong><p>See estimated monthly savings, the assumptions behind them, and which options qualify for your workload.</p></li>
         </ol>
       </section>
       <section className="shell editorial-section">
@@ -63,7 +63,7 @@ export default function LandingPage() {
         <div><h2>Frequently asked questions</h2></div>
         <div>{faq.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
       </section>
-      <section className="shell final-cta"><h2>Start with your workload.</h2><Link className="button" href="/optimizer">Analyze My Workload <ArrowUpRight size={20} aria-hidden="true"/></Link></section>
+      <section className="shell final-cta"><h2>Start with your workload.</h2><Link className="button" href="/optimizer" prefetch={false}>Analyze My Workload <ArrowUpRight size={20} aria-hidden="true"/></Link></section>
     </>
   );
 }

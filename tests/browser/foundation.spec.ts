@@ -71,7 +71,7 @@ test("unknown reports give a 404 and no savings data", async ({ page }) => {
   await expect(page.getByText("Estimated annual savings")).toHaveCount(0);
 });
 
-for (const width of [320, 360, 768, 1440, 1920]) {
+for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
   test(`primary screens fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/", "/optimizer", "/results?example=1", "/report/example"]) {

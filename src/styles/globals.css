@@ -7,7 +7,7 @@
   --secondary:#426b85; --focus:#426b85; --warning:#735200; --warning-surface:#fff1ce;
   --error:#972f31; --error-surface:#f9e4e2; --disabled:#555c56; --disabled-surface:#e8e8e0;
   --chart-current:var(--glacier); --chart-savings:var(--positive); --chart-optimized:var(--primary);
-  --serif:"Instrument Serif",Georgia,serif; --sans:"Geist Variable",Arial,sans-serif;
+  --serif:var(--tokenwise-instrument),Georgia,serif; --sans:var(--tokenwise-geist),Arial,sans-serif;
   --mono:"IBM Plex Mono",monospace;
 }
 @theme inline {
@@ -137,11 +137,13 @@ textarea { display:block; min-height:100px; resize:vertical; font-family:var(--m
 .comparison { margin-bottom:1.75rem; }
 @media (max-width:1050px) { .site-tag,.hero-break { display:none; } }
 @media (max-width:760px) {
-  .site-header { flex-wrap:wrap; justify-content:space-between; gap:.1rem .5rem; padding-top:.55rem; }
-  .site-header nav { order:3; width:100%; margin:0; display:grid; grid-template-columns:repeat(4,1fr); gap:.15rem; font-size:.79rem; }
+  .site-header { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.1rem .5rem; padding-top:.55rem; }
+  .site-header nav { grid-column:1/-1; grid-row:2; margin:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.15rem; font-size:.79rem; }
   .site-header nav a { justify-content:center; text-align:center; }
-  .brand { font-size:1.75rem; }
-  .header-cta { font-size:.8rem; padding-inline:.65rem; min-height:44px; }
+  .brand { font-size:clamp(1.45rem,7vw,1.75rem); gap:.45rem; justify-self:start; }
+  .brand svg { flex:none; width:clamp(24px,8vw,30px); height:auto; }
+  .header-cta { grid-column:2; grid-row:1; justify-self:end; max-width:100%; font-size:.8rem; line-height:1.25; padding:.35rem .65rem; min-height:44px; }
+  .header-cta svg { flex:none; }
   .hero { grid-template-columns:1fr; padding-block:2rem .65rem; }
   .hero-visual { width:min(100%,530px); margin-inline:auto; }
   .ripple-hero { inset:-5% 0 auto 0; width:100%; height:110%; }
@@ -152,6 +154,7 @@ textarea { display:block; min-height:100px; resize:vertical; font-family:var(--m
 }
 @media (max-width:380px) {
   .hero-eyebrow { gap:.5rem; font-size:.79rem; }
+  .hero h1 { min-block-size:2.94em; }
   .hero-reduction { top:41%; }
   .hero-arrow { display:none; }
   .field-grid { grid-template-columns:1fr; }
