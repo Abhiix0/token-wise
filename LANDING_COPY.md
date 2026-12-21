@@ -12,11 +12,11 @@ Analyze your LLM workload, discover cheaper models, and estimate savings through
 
 ## Social proof
 
-Pending for submission. The cost illustration is an example of the analysis layout. Provider names describe verified catalog coverage.
+The landing page shows a clearly labeled synthetic cost example and verified pricing coverage across six provider families. Anyone can analyze a workload without logging in. Provider names identify catalog coverage.
 
 ## FAQ
 
-**Is my data stored?** Drafts stay in your browser, and the latest analysis stays in the tab. AI-assisted extraction sends the description to Groq. If you save a report, anyone with its link can see the disclosed workload and cost estimates. Optional contact details stay private.
+**Is my data stored?** Manual workload drafts stay in your browser, and the latest analysis stays in this tab for the session. AI-assisted extraction sends your description to Groq. Manual entry works without an AI call. Saving a report stores the disclosed workload and cost estimates in our database so anyone with the link can view them. Optional contact details stay private. The public report excludes contact details and raw descriptions.
 
 **How accurate is this?** Live estimates depend on your usage, published rates, and documented assumptions. The results explain which costs are conditional or unavailable.
 

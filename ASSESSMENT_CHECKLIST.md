@@ -2,7 +2,30 @@
 
 Source: inspected eight-page Credex Web Development Intern Assignment, Round 1, Meterline. Confirm the actual release-relative deadline before submitting.
 
-## Delivery roadmap
+
+## Current compliance matrix
+
+The assignment was shared December 18, 2026. The deadline is December 24, 2026 at 11:59 PM IST.
+
+| Requirement | Current status | Evidence or blocker |
+| --- | --- | --- |
+| Workload input and current catalog | Partial assessment coverage | Persistent manual drafts, validation and six provider families. Catalog `2026-12-20.1` has 18 models, 44 sources and 29 task classifications. DeepSeek direct and Groq lack a documented middle tier. |
+| AI-assisted intake | Implemented and historically hosted-verified | Groq extraction, explicit review, manual fallback and a $4 UTC-day ledger ceiling. Provider invoice reconciliation remains outside the historical verification. |
+| Deterministic cost engine | Implemented and tested | Current, optimized, and eligible standalone estimates use published rates and explicit assumptions. The fictional 20% Meterline scenario stays separate. |
+| Results and conversion | Implemented and historically hosted-verified | Eligible alternatives, accessible text waterfall, honest partial and unknown states, and separately consented conversion actions. |
+| Private lead storage and report email | Implemented with a sending limitation | Hosted persistence verified. One authorized Resend email reached its inbox using the onboarding sender. A verified sending domain is needed for arbitrary public recipients. |
+| Shareable reports | Implemented and hosted-verified | Durable public URLs, historical snapshots, anonymous access, noindex, dynamic OG and X metadata, and unknown report 404. |
+| Mobile Lighthouse | Historical threshold met | Earlier hosted lab runs scored 89/100/100 for Performance/Accessibility/Best Practices. The [P07B audit](docs/P07B_PERFORMANCE_AUDIT.md) records the comparable current measurements. |
+| Root engineering and entrepreneurial files | Partial | Runbook, decisions, tests, pricing, tiers, prompt, landing copy, and draft GTM, economics and metrics are present. Final owner evidence remains pending. |
+| Three genuine interviews, six-day log, five distinct Git dates | Partial | Both P07B interview records and actual hours are pending. Git work is documented on December 19, 20 and 21. |
+| Retrospective and accessible demo | Pending | Final firsthand answers, self-ratings and public demo recording link are owner work. |
+| Final form | Pending | Separate explicit owner approval is required. |
+
+[Hosted evidence](docs/PRODUCTION_VERIFICATION.md) · [Catalog and original PDF audit](docs/P07A_CATALOG_AUDIT.md)
+
+The phase records below retain the scope and statuses recorded at the time.
+
+## Historical delivery roadmap
 
 | Phase | Scope |
 | --- | --- |
@@ -14,7 +37,7 @@ Source: inspected eight-page Credex Web Development Intern Assignment, Round 1, 
 | P05 | Persistence, email, public reports and security |
 | P06 | Deployment, verification and submission |
 
-## Functional requirements and submission artifacts
+## Historical functional requirements and submission artifacts
 
 | Requirement | Phase | Status |
 | --- | --- | --- |

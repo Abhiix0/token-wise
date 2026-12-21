@@ -117,3 +117,7 @@ Run `npm test` for unit regressions, `npm run test:browser` after a production b
 ## P07A pricing and compatibility coverage
 
 Run `npm test` for 135 Vitest regressions, including the independent Sol input boundary, a frozen replacement/cache/batch calculation, and extraction reserve coverage against the catalog's standard Groq rates. Existing synthetic routing and Meterline tests are independent of live prices. Browser fixtures read the active catalog version. Use `npm run test:reports:db -- --browser` and the isolated `node scripts/test-intake-ledger.mjs` procedure for real disposable database verification. Public production reads, historical hosted evidence, and local tests are recorded separately in [production verification](docs/PRODUCTION_VERIFICATION.md).
+
+## P07B performance and accessibility verification
+
+`tests/browser/landing-stability.spec.ts` delays font delivery at 320, 360 and 412 px and checks header and hero geometry before and after loading. It also checks the resolved site icon and keyboard operation of the privacy FAQ. Ordinary responsive checks cover 320, 360, 390, 768, 1024, 1440 and 1920 px. The report harness continues to use disposable PostgreSQL. Hosted mobile Lighthouse measurements are run separately from ordinary CI. See the [performance audit](docs/P07B_PERFORMANCE_AUDIT.md) for environment, measurements and limitations.

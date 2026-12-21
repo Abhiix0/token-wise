@@ -11,32 +11,32 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. The preview requires no environment variables. For a Vercel preview, import the repository as a Next.js project and use the default install and build settings.
+Open [the local application](http://localhost:3000). Manual analysis requires no environment variables. Hosted extraction, report storage and email use the server configuration in the [release runbook](docs/RELEASE.md).
 
-## Preview routes
+## Application routes
 
-| Route | Preview behavior |
+| Route | Behavior |
 | --- | --- |
 | `/` | Landing page, model coverage and expandable pricing disclosures |
 | `/optimizer` | Persistent reviewed drafts, optional AI extraction and server-authoritative analysis |
 | `/results` | Latest analysis in this tab, with a genuine empty state |
 | `/results?example=1` | Illustrative savings, waterfall, and recommendations |
 | `/report/example` | Public example with link copying |
-| `/report/<unknown>` | Friendly HTTP 404 |
+| `/report/<id>` | Public historical snapshot when saved. Unknown identifiers return HTTP 404 |
 
 ## Decisions
 
-1. App Router keeps informational screens server-rendered and supports fixed example routes and future public snapshots. Interactive editors use small client boundaries.
+1. App Router keeps informational screens server-rendered and supports fixed examples and durable public snapshots. Interactive editors use small client boundaries.
 2. Custom Ledger Glacier styles cost more design time than a template and give the four pages a consistent editorial layout.
 3. Self-hosted font packages add dependencies and keep font delivery independent of an external runtime service.
-4. A shared fixture keeps preview figures consistent. The deterministic engine consumes a versioned catalog of rates and model evidence.
+4. A shared fixture keeps illustrative figures consistent. The deterministic engine consumes a versioned catalog of rates and model evidence.
 5. Native disclosures provide keyboard interaction with little JavaScript. The chart uses SVG with an equivalent HTML breakdown.
 
 ## Verification and submission
 
-See [TESTS.md](TESTS.md) for commands, [ARCHITECTURE.md](ARCHITECTURE.md) for implementation boundaries, and [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md) for submission status. Live deployment, final production screenshots, and a demo video are release work.
+See [TESTS.md](TESTS.md) for commands, [ARCHITECTURE.md](ARCHITECTURE.md) for implementation boundaries, and [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md) for submission status. Production is live. The owner-recorded demo video remains pending.
 
-P02 exposes a standalone deterministic engine through `analyzeWorkloads(workloads, catalog, options)`. Catalog `2026-12-19.3` includes 18 models across six provider categories. Quick estimates use ordinary workload fields. Optional inputs refine billing, traffic and eligibility assumptions. Meterline is an explicitly hypothetical calculation on eligible remaining spend. P03 adds manual and AI-assisted workload configuration. P04 renders live results and retains separate illustrative example routes. [Pricing sources](PRICING_SOURCES.md) and [Model tiers](MODEL_TIERS.md) document coverage and evidence.
+P02 exposes a standalone deterministic engine through `analyzeWorkloads(workloads, catalog, options)`. The active catalog `2026-12-20.1` has 18 models across six provider families, 44 sources and 29 task classifications. Historical reports keep their saved catalog and figures. Quick estimates use ordinary workload fields. Optional inputs refine billing, traffic and eligibility assumptions. Meterline is an explicitly hypothetical calculation on eligible remaining spend. P03 adds manual and AI-assisted workload configuration. P04 renders live results and retains separate illustrative example routes. [Pricing sources](PRICING_SOURCES.md) and [Model tiers](MODEL_TIERS.md) document coverage and evidence.
 
 Run the local verification gates with Node.js 22 or later.
 
@@ -67,7 +67,9 @@ Manual mode requires no environment variables. Paid extraction requires a truste
 
 Vercel must supply the trusted ingress header. Keep the variables blank for local manual use. Do not emulate the Vercel flag on an origin that accepts direct requests. All enabled environments sharing a provider key must share the same ledger. Use a standard token-billed Groq project for the documented rates. Run the ordinary verification checks without provider credentials. Once credentials and the ledger are authorized, send one short, non-sensitive example through the trusted deployment and compare Groq-reported usage to its settled ledger row. [Prompts and response contract](PROMPTS.md)
 
-## P00 screenshots
+## Screenshots
+
+Current landing captures: [mobile](docs/screenshots/p07b-landing-390.png) and [desktop](docs/screenshots/p07b-landing-1440.png). The snapshots below document the original foundation.
 
 | Screen | Desktop (1440 px) | Mobile (360 px) |
 | --- | --- | --- |
@@ -86,7 +88,7 @@ Live-result screenshots are available at [desktop](docs/screenshots/live-results
 
 Review an analysis, choose **Save report**, and acknowledge that anyone with the link can open it. Email is optional. A qualifying result can also record separately consented fictional Meterline consultation or price-drop interest. Launching the app without report configuration leaves the analysis available.
 
-For hosted operation, apply the intake ledger migration and then the public reports migration through the Supabase migration workflow. Set the existing server-only Supabase settings, `REPORTS_IP_SECRET` and the canonical HTTPS `TOKENWISE_ORIGIN`. Set `RESEND_API_KEY` and `RESEND_FROM` for a verified sender. Configure the existing P03 variables separately for authenticated Groq extraction. Use `npm run test:reports:db` for disposable local PostgreSQL and PostgREST. Add `-- --browser` after `npm run build` and Chromium installation for the browser integration. The test adapter accepts only loopback origins and is disabled on Vercel.
+For hosted operation, apply the [intake ledger](supabase/migrations/20261219195000_intake_ledger.sql), [public reports](supabase/migrations/20261219212000_public_reports.sql), and [report recovery](supabase/migrations/20261219224500_report_recovery.sql) migrations in order using the release runbook. Set the existing server-only Supabase settings, `REPORTS_IP_SECRET` and the canonical HTTPS `TOKENWISE_ORIGIN`. Set `RESEND_API_KEY` and `RESEND_FROM` for a verified sender. Configure the existing P03 variables separately for authenticated Groq extraction. Use `npm run test:reports:db` for disposable local PostgreSQL and PostgREST. Add `-- --browser` after `npm run build` and Chromium installation for the browser integration. The test adapter accepts only loopback origins and is disabled on Vercel.
 
 ## Deployment and evidence
 

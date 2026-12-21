@@ -52,3 +52,15 @@ Implemented versioned report assumptions, shared partial-savings presentation, r
 
 **Tomorrow:**
 - Review production layout stability and owner-provided customer evidence in the next authorized phase.
+
+## Day 4 — 2026-12-21
+
+**Hours worked:** [Pending owner confirmation]
+
+**Shipped today:** Traced mobile layout shifts, stabilized the header and hero font loading, updated the privacy FAQ, expanded responsive and keyboard coverage, and consolidated production and assessment evidence.
+
+**Learned:** The fallback font could add a header row or change the hero heading line count. The two movements were visible as separate layout-shift events. The decorative SVG moved with its container.
+
+**Stuck on:** [Owner interview notes and firsthand reflection pending]. The Resend test sender and provider middle-tier gaps remain documented.
+
+**Tomorrow:** Prepare P07C evidence and remaining owner deliverables once authorized.

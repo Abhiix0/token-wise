@@ -124,3 +124,7 @@ Next.js supplies routes and server rendering for public previews, and TypeScript
 ## P07A catalog compatibility
 
 The December 20 audit added GPT-6.2 Sol's independent 922,000-token input cap as catalog metadata. The shared workload validator checks the current model's limits and candidate eligibility checks each cohort against the candidate limits before cost comparison. The release keeps its stable IDs and pricing equations. Versioned drafts may be reviewed and reanalyzed against the current catalog. Saved public reports read their persisted schema-versioned snapshots, so updated limits do not reprice a saved report. The Groq reserve remains independently bounded by the full documented context and configured completion ceiling at uncached rates.
+
+## P07B font and layout decisions
+
+The mobile header reserves distinct rows for the brand and primary action, and for navigation. The former flex layout could insert an extra row while the fallback font was active. The existing Geist and Instrument Serif Latin files are self-hosted through Next.js local fonts. Preloads and metric-adjusted fallback faces reduce changes in text wrapping. The narrow landing heading reserves its observed three-line size while fonts load. The ripple is a static, positioned illustration. It moved with the hero rather than initiating the shift. See the [performance audit](docs/P07B_PERFORMANCE_AUDIT.md).
