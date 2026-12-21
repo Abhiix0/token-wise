@@ -7,14 +7,16 @@ import "@/styles/globals.css";
 
 const geist = localFont({
   src: "../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
-  weight: "100 900", display: "swap", variable: "--tokenwise-geist",
+  weight: "100 900", display: "swap", adjustFontFallback: false,
+  fallback: ["TokenWise Sans Fallback", "Arial", "sans-serif"], variable: "--tokenwise-geist",
 });
 const instrument = localFont({
   src: [
     { path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
   ],
-  display: "swap", adjustFontFallback: "Times New Roman", variable: "--tokenwise-instrument",
+  display: "swap", adjustFontFallback: false,
+  fallback: ["TokenWise Serif Fallback", "Georgia", "serif"], variable: "--tokenwise-instrument",
 });
 
 export const metadata: Metadata = {
