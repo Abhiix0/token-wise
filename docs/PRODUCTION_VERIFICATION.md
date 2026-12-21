@@ -39,3 +39,10 @@ After the P07A deployment on December 20 IST, Chromium observed catalog `2026-12
 One synthetic, non-persistent analysis accepted GPT-6.2 Sol at its 922,000-token input boundary. For 1,000 requests with 100 output tokens, it returned a $3,689.50 monthly published-rate baseline under the new catalog. No report, lead or email was created, and no paid AI extraction was called.
 
 The verified release build was `53076dad0ce86c4fe7285bae4995972239ca7bea`. Its Vercel deployment succeeded. The canonical site independently exposed the new catalog; private alias metadata was unavailable. [Exact-commit CI](https://github.com/Abhiix0/token-wise/actions/runs/50602800485) · [Vercel deployment](https://vercel.com/abhis-projects-5024a34b/token-wise/DSTvHsLNWPva17JFejUSkT9HcakW)
+
+
+## P07B canonical smoke
+
+On December 21, 2026 IST, the initial P07B deployment served the landing, optimizer, illustrative results and example report. One non-persistent synthetic workload went through the manual optimizer and displayed recommendations. The corrected frontend deployment was then checked on the canonical hostname. The mobile home had no horizontal overflow at 390 px and the keyboard could open the revised privacy disclosure. Optimizer, empty results, the example report and the approved historical report returned 200. The historical report still showed $49,589.76 annual provider savings and its social image was a 1200 × 630 PNG. A well-formed unknown ID returned 404.
+
+Vercel showed success for the corrected frontend commit, and the public stylesheet independently contained the new fallback definitions. Private alias-to-commit metadata was unavailable. No production report, lead, email, paid extraction or migration was triggered. All six corrected mobile Lighthouse runs recorded zero CLS and 100 for Accessibility and Best Practices. Performance was below the assignment minimum in both batches. [Performance audit](P07B_PERFORMANCE_AUDIT.md) · [Exact-commit CI](https://github.com/Abhiix0/token-wise/actions/runs/50733860584) · [Vercel deployment](https://vercel.com/abhis-projects-5024a34b/token-wise/Es33XsJY5kbXNXsYMPgyJ58yHx5w)
