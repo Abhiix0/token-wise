@@ -20,8 +20,25 @@ Playwright starts the production build on 127.0.0.1:3100. CI installs Chromium s
 | `tests/unit/workload.test.ts` | Valid workloads, provider/model agreement, invalid numbers, percentages, positive aggregate volume and model limits |
 | `tests/browser/foundation.spec.ts` | Landing and CTA, editable examples, manual add/edit/collapse/remove, results empty and example states, report disclosures and 404, keyboard focus and skip, overflow at 320, 360, 768, 1440 and 1920 pixels |
 | `tests/browser/catalog.spec.ts` | Provider/model selection and clearing, accessible official pricing links, conditional price bands and expanded pricing at 320 pixels |
+| `tests/unit/engine/baseline.test.ts` | Manually calculated input/output charges, large volumes and small decimal rates, exact request-length bands, scheduled pricing and cohort reconciliation |
+| `tests/unit/engine/analyze.test.ts` | Synthetic eligibility, ranking, caching/storage, batch and routing allocations, committed capacity, observed and unknown baselines, deterministic aggregation and scenario reconciliation |
+| `tests/unit/engine/production.test.ts` | Catalog-backed Opus-to-Sonnet example, DeepSeek time bands and Groq cache precision guard |
 
-Final assessment requires at least eight automated tests including five real engine cases (P02) and two LLM output-validation cases (P03). P01 catalog and workload tests do not satisfy those domain minimums. Lighthouse thresholds and deployment checks belong to P06.
+Final assessment requires at least eight automated tests including five real engine cases (P02) and two LLM output-validation cases (P03). The financial cases below satisfy the engine-test minimum. The intake and deployment sections below record subsequent verification.
+
+### Assessment financial tests
+
+- Standard input/output baseline plus annualization.
+- Exact price bands and scheduled traffic enforcement.
+- Evidence-backed replacement, token limits and capability rejection.
+- Cache writes, reads, storage and no-loss selection.
+- Partial batch traffic, explicit cache compatibility and disjoint allocation.
+- Exact 100% routing allocation and candidate eligibility.
+- Separate 20% commitment on eligible list-price spend.
+- No double counting, exercised by the disjoint cache/batch waterfall and bounded mixed-fraction tests.
+- Aggregate reconciliation, unresolved lines, zero denominators, and deterministic order.
+
+To reproduce the manually worked production-price example, run `npm test -- tests/unit/engine/production.test.ts`. The workload is illustrative and the expected costs are handwritten. At 1 billion input and 100 million billed output tokens, Opus costs $6,000 per month and Sonnet costs $3,000. With 512 million eligible prefix tokens, Sonnet charges $976 uncached input, $38.40 cache reads, $320 cache writes and $1,000 output, totaling $2,334.40. Moving 40% of traffic to Sonnet's verified combined batch rates saves another $466.88. The final $1,867.52 monthly spend yields $4,132.48 monthly and $49,589.76 annual savings.
 
 ## Palette contrast
 
@@ -77,6 +94,7 @@ The isolated Windows copy passed `npm ci`, lint, type checking, 78 Vitest tests,
 - `scripts/test-intake-ledger.mjs` applies the migration to a disposable PostgreSQL database and tests simultaneous reservations, prior-day holds, rate limits, role permissions, replay and settlement.
 
 For the database test, start a disposable `postgres:18-alpine` container with a unique name and no published port. Set `POSTGRES_HOST_AUTH_METHOD=trust` only inside that isolated container. After `pg_isready` succeeds, set `TOKENWISE_TEST_PG_CONTAINER` to the container name and run `node scripts/test-intake-ledger.mjs`. Stop the container afterward. The script expects an empty disposable database.
+
 ### Local P03 results on 2026-12-19
 
 The isolated Windows verification copy passed the clean lockfile install, lint, type checking, 99 Vitest tests, catalog documentation check, production build, Chromium installation and 20 Playwright tests. The six existing production page checks returned the expected HTTP statuses. The workload endpoint returned HTTP 200 and engine schema version 2 with a conditional estimate. The unconfigured intake endpoint returned HTTP 503 with manual fallback. The production prompt and emitted schema matched PROMPTS.md. PostgreSQL 18 admitted one of eight simultaneous attempts near the cap and rejected the other seven. Git whitespace checks passed. Live Groq and hosted Supabase verification require authorized configuration.
@@ -87,6 +105,7 @@ The isolated Windows verification copy passed the clean lockfile install, lint, 
 - `tests/browser/intake.spec.ts` exercises manual and reviewed extraction flows through live results, including fallback after AI failure.
 - `tests/browser/results.spec.ts` covers actual server-backed analyses, partial totals, zero versus unknown savings, conversion states, pricing evidence, reconciliation, routing, recalculation, reload, storage failures and example isolation. The responsive checks cover 360, 390, 768 and 1440 pixels. Fixed financial reference workloads are submitted through the production endpoint.
 - Set `TOKENWISE_P04_SCREENSHOTS` to the screenshot output directory and run the results spec to capture the live desktop and mobile states. Normal test runs leave screenshots unchanged.
+
 ### P04 local verification on 2026-12-19
 
 The clean lockfile installation, lint, type check, catalog documentation check, production build, Chromium installation, 120 Vitest tests and 30 Playwright tests passed in the isolated Windows checkout. The browser run used the repository's two-worker CI setting after timeouts in four-worker Windows runs. Existing page smoke checks returned the expected statuses, including the unknown report's HTTP 404. The workload API returned HTTP 422 for invalid input and HTTP 200 with schema version 2 for a valid conditional estimate. With authorized AI credentials absent, intake returned its expected HTTP 503 and the manual browser journey passed. The desktop and mobile screenshots were inspected. Live Groq and hosted Supabase verification remains blocked by unavailable authorized configuration.
@@ -121,3 +140,8 @@ Run `npm test` for 135 Vitest regressions, including the independent Sol input b
 ## P07B performance and accessibility verification
 
 `tests/browser/landing-stability.spec.ts` delays font delivery at 320, 360 and 412 px and checks header and hero geometry before and after loading. It also checks the resolved site icon and keyboard operation of the privacy FAQ. Ordinary responsive checks cover 320, 360, 390, 768, 1024, 1440 and 1920 px. The report harness continues to use disposable PostgreSQL. Hosted mobile Lighthouse measurements are run separately from ordinary CI. See the [performance audit](docs/P07B_PERFORMANCE_AUDIT.md) for environment, measurements and limitations.
+
+
+## December 22 release run
+
+135 unit tests, 36 ordinary browser tests, three database browser tests and both disposable PostgreSQL suites passed. See [production verification](docs/PRODUCTION_VERIFICATION.md) for hosted checks and the dependency audit.

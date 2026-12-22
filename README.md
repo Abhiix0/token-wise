@@ -105,3 +105,6 @@ The current catalog contains 18 models across six provider families. The [P07A c
 ## Assessment handoff
 
 See the [submission package](docs/SUBMISSION.md) for release checks and outstanding owner evidence. Server configuration names are listed in [.env.example](.env.example).
+
+
+Manual analysis needs no credentials. For hosted integrations, configure GROQ_API_KEY, INTAKE_SUPABASE_PROJECT, INTAKE_SUPABASE_SECRET_KEY, INTAKE_IP_SECRET, TOKENWISE_ORIGIN, REPORTS_IP_SECRET, RESEND_API_KEY and RESEND_FROM on the server. REPORTS_LOCAL_RPC_ORIGIN and REPORTS_LOCAL_RPC_JWT are for the local integration harness.

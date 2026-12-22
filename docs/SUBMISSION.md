@@ -10,6 +10,7 @@ Reviewed against the eight-page Credex brief on December 22. Status reflects the
 
 Requirement | Evidence | Status | Required action
 --- | --- | --- | ---
+Multi-line manual workload entry and persistence | Browser suite covers provider/model, volume, task, quality, prefix, batch eligibility, reload and multiple workloads | PASS | None.
 Six families with three distinct priced tiers each | Catalog 2026-12-20.1 has 18 models, six families, 44 sources and 29 task classifications | PARTIAL | Four families meet the tier requirement. Revisit when qualifying rates and distinct models exist.
 Reviewed plain-English intake | Production prompt and schema, manual fallback tests, historical hosted settlement | PASS | Reconcile provider billing separately if available.
 Deterministic cost engine | Unit suite and fixtures for switching, caching, batch and mixed routing | PASS | Preserve snapshots and regression fixtures.
@@ -17,7 +18,7 @@ Results and conversion | Hosted manual results and conditional recommendations, 
 Private lead capture, PostgreSQL, transactional report email | Prior hosted save and one accepted onboarding message received by owner | PARTIAL | Verify an owned sending domain and explicitly authorized independent recipient.
 Shareable report and dynamic social metadata | Approved historical report and image, unknown ID 404 | PASS | Disclose that possession of the public URL permits access.
 Framework, server-side AI, abuse controls and spend limit | Next.js, TypeScript, server handlers, limits and serialized UTC reservations at $4/day | PASS | Monitor settlement and key use outside the app.
-Mobile performance/accessibility/best practices | Latest completed P07B medians 70/100/100, zero CLS. Hosted rechecks yielded no scores | FAIL | Obtain fresh mobile scores meeting 85/90/90.
+Mobile performance/accessibility/best practices | December 22 canonical mobile CLI scores 92/100/100, 98/100/100 and 100/100/100. Zero CLS throughout | PASS | Google-hosted PSI remains NOT VERIFIED after quota and resolution errors.
 README.md | Product, links, setup, screenshots and decisions present | PARTIAL | Add a real accessible demo.
 ARCHITECTURE.md | System diagram, data flow, stack, latency, cost and scaling | PASS | None.
 TESTS.md and .github/workflows/ci.yml | Unit, browser and disposable DB inventories and main-push workflow | PASS | Confirm exact-SHA workflow success before handoff.
@@ -39,6 +40,10 @@ The hypothetical business cohort spends $1,440 for two customers, or $720 each. 
 DeepSeek lists two distinct direct models. Its legacy Flash IDs resolve to one revision. Groq publicly prices the 120B and 20B production text models, while the enterprise Llama entries require quotes. Neither supports adding a third priced tier. [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) · [Groq](https://console.groq.com/docs/models)
 
 ## Release identity
+
+Verified release commit **7a33e73b0958ab6a27977ae8e6e0359dacd80966**. The subsequent documentation commit records its evidence. [Release tree](https://github.com/Abhiix0/token-wise/tree/7a33e73b0958ab6a27977ae8e6e0359dacd80966) · [Successful release CI](https://github.com/Abhiix0/token-wise/actions/runs/51083813129) · [Successful Vercel deployment](https://vercel.com/abhis-projects-5024a34b/token-wise/CFm7AWXMJKxgYbNtHfLGVdRBKXwz)
+
+The core manual application is operational. Broad email delivery remains restricted. Retention periods were approved for future implementation on December 22. Official form submission remains with the owner.
 
 Application baseline checked locally and on remote main before this documentation release: 1873030f98d73ae802b29fb478304d50d3100d95. Exact commit checks and deployment statuses are attached by GitHub to each revision. [Main workflow history](https://github.com/Abhiix0/token-wise/actions/workflows/ci.yml)
 

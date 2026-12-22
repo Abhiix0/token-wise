@@ -56,3 +56,18 @@ Direct HTTPS requests returned 200 for home, optimizer, results, example results
 The local production build had 15 static JavaScript files. None contained the exact values of the five configured server credentials checked. The local .env is untracked. Production audit found zero dependency vulnerabilities. Lint, types, 135 unit tests, generated catalog documents, build, Chromium installation and 36 ordinary browser tests passed. Three database-backed cases are excluded from the ordinary browser suite. The initial database attempts were blocked by the stopped Docker engine and missing disposable container.
 
 After starting Docker Desktop, disposable PostgreSQL and PostgREST passed report privacy, grants, rollback, replay, concurrent admission, email quotas, historical compatibility and recovery checks. All three database browser cases passed, including email-unavailable recovery. A separate fresh PostgreSQL container passed the intake ledger concurrency, UTC budget, prior-day holds, settlement, replay and role checks.
+
+
+### Mobile Lighthouse on the submission release
+
+Lighthouse CLI 13.9.1 on the Windows release host launched fresh headless Playwright Chromium sessions against the canonical HTTPS homepage using default mobile simulated throttling. These are December 22 deployed lab measurements. The independent Google service returned no result.
+
+UTC start | Performance | Accessibility | Best Practices | SEO | CLS | TBT ms | CPU benchmark index
+--- | ---: | ---: | ---: | ---: | ---: | ---: | ---:
+2026-12-22T14:37:26.090Z | 92 | 100 | 100 | 100 | 0 | 314 | 1040.5
+2026-12-22T14:37:44.171Z | 98 | 100 | 100 | 100 | 0 | 152 | 2227
+2026-12-22T14:37:59.698Z | 100 | 100 | 100 | 100 | 0 | 38 | 2247
+
+Median Performance was 98 with zero CLS and 152 ms TBT. Each run independently exceeded the three assessment thresholds. The variation across CPU benchmark indices limits comparisons with earlier CLI batches. No runtime change was required.
+
+The report API caps save bodies at 67,584 bytes and recovery/email bodies at 1,024. The intake limit is 8,192 bytes. The report handler checks the configured canonical Origin. Trusted ingress supplies the client address for quotas. Email claims check global 10/minute and 100/UTC day, per-IP 2/minute and 8/day, and per-recipient 2/minute and 3/day. Service-role functions mediate access to private data. Public IDs use 24 random bytes. Session-held recovery credentials and private contact records stay separate from share URLs. The security checks cover the tested implementation and configured local build. Live database grant inspection and provider billing reconciliation remain unverified.

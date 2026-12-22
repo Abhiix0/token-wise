@@ -50,6 +50,32 @@ The workload contract accepts bounded numbers without coercion. Up to 20 lines a
 
 P00 foundation and visual identity → P01 pricing intelligence and model catalog → P02 deterministic cost optimization engine → P03 workload configuration and AI intake → P04 results and recommendations integration → P05 persistence, email, public reports and security → P06 deployment, verification and submission.
 
+## Implemented in P02
+
+`analyzeWorkloads(workloads, catalog, options)` validates bounded input, resolves applicable price bands, prices each workload independently, tests eligible scenarios, reconciles allocations and savings, and validates the JSON-safe result. The engine uses TypeScript, Zod and native BigInt. It has no runtime dependency on product screens, network services, credentials or time. The preview routes continue to use their illustrative UI fixture. The separate `runEngineExample` fixture exercises the actual catalog.
+
+### Arithmetic and pricing
+
+Money is an exact finite decimal represented internally as a BigInt coefficient and its base-ten scale. Multiplication, subtraction, addition and division by powers of ten are exact. Outputs use decimal strings without exponents. Percentage reduction is a numerator/denominator pair, with null for zero baseline. The results view rounds USD to cents and percentages to one decimal place using half-up rounding at display time. It keeps the underlying amounts intact and derives the annual value from unrounded monthly savings.
+
+Flat rates can price average request volumes. Length thresholds need a confirmed homogeneous request profile or exact size cohorts. Scheduled entries need each cohort assigned to its published peak or off-peak period. Cohort request, input and output totals must exactly match the workload. The engine does not infer holiday allocations or hidden reasoning volumes. Billed output usage must include reasoning when applicable. Real migration estimates need candidate-specific measurements when token counts differ by model.
+
+Current spend uses a confirmed standard list-price plan or caller-supplied comparable observed monthly token spend, with its evidence label and existing techniques. Observed costs have no fabricated input/output split. Unknown current utilization can expose an illustrative standard baseline, but produces no confirmed selected scenario or aggregate. Idle zero-request lines have zero token cost. Any unresolved line makes aggregate amounts unavailable.
+
+### Eligibility and scenarios
+
+Available alternative models need evidence-backed task quality, confirmed request fit within known limits, required capability flags, and resolvable pricing. User quality minimums control eligibility. Cheaper eligible standard alternatives are returned in cost order with stable model-ID tie breaks, up to three. Provider lineup tier does not affect eligibility. The calculations cover standard text token billing. Capability flags gate candidate compatibility and do not price additional modalities or tools.
+
+The search evaluates current spend, eligible single-model setups and an explicitly supplied routing plan. It compares standard, cache, batch, disjoint cache with batch, and combined-rate variants. Route and batch shares apply uniformly to each supplied cohort. Routing fractions must sum exactly to 100%, and the caller provides segmentation rationale. The search does not optimize the route split or infer correlations between request size, peak traffic and batch eligibility.
+
+Cache profiles specify a confirmed eligible prefix, lifetime, read/write shares of eligible prefix traffic and storage token-hours where needed. The engine charges ordinary input, cache reads, cache writes and storage separately. Combined pricing requires affirmative compatibility and each applicable combined rate. Groq cache precision and Flash-Lite cache creation billing are unresolved, so those cache proposals are excluded. Existing observed discounts remain in the starting spend and their levers are excluded from new claims.
+
+Meterline's optional 20% simulation applies to the explicitly eligible portion of current synchronous list-price text spend. Its comparison scenario has separate financial fields. The commercial scenario excludes provider optimization and existing commitments. Selection prefers lower monthly cost, then fewer techniques, then stable IDs.
+
+### Reconciliation
+
+For confirmed standard spend, a waterfall follows model replacement or routing, caching, then batching. Each step prices the intermediate setup and claims the incremental difference. An observed baseline or an intermediate that would increase spend uses grouped attribution. The commercial path uses a separate commitment step. The engine verifies request and token conservation, cache partitions, the selected cost, the step chain and aggregate savings. Aggregate results sum exact workload amounts and use the aggregate baseline to calculate reduction. Aggregate waterfall rows sum workload-level attributions.
+
 ## P02 engine contract
 
 `analyzeWorkloads(rawWorkloads, catalogSnapshot, rawOptions)` validates the injected catalog and workloads and accepts optional refinements keyed by workload ID. The engine resolves traffic and prices in `pricing.ts` and `baseline.ts`, checks candidate quality, limits and capabilities in `eligibility.ts`, evaluates model and traffic allocations in `scenarios.ts`, prices cache and batch in `optimizations.ts`, and checks conservation and savings in `reconciliation.ts`. Zod validates the JSON-safe schema version 2 result. The engine has no React, database, HTTP, clock or LLM dependency.

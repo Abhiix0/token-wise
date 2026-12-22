@@ -62,7 +62,7 @@ December 19 spot checks covered the documented pricing and lineup across the six
 
 Drafts stay in browser storage. Groq processes descriptions only for AI-assisted extraction. PostgreSQL stores disclosed report content and separately stores purpose-specific private contacts. Resend receives the destination and report-link content. A capability held in session storage recovers the same submission after reload. A closed or cleared browser session may lose that capability. Keep recovery identifiers out of logs, analytics and screenshots.
 
-For authorized removal, locate a report by its public ID and delete exactly that record in a reviewed administrator transaction. Its leads and deliveries cascade. Verify a clean-context lookup returns 404. Previously shared links, emails and third-party preview caches can outlive removal. The application image cache allows up to 300 seconds fresh and 600 seconds stale revalidation. Review orphan admissions and old rate rows with a privileged connection after all quota and recovery windows. Investigate ambiguous provider states before sending another message or adjusting a held AI reservation. No automatic retention deletion runs. Owner approval of the retention window is pending.
+For authorized removal, locate a report by its public ID and delete exactly that record in a reviewed administrator transaction. Its leads and deliveries cascade. Verify a clean-context lookup returns 404. Previously shared links, emails and third-party preview caches can outlive removal. The application image cache allows up to 300 seconds fresh and 600 seconds stale revalidation. Review orphan admissions and old rate rows with a privileged connection after all quota and recovery windows. Investigate ambiguous provider states before sending another message or adjusting a held AI reservation. No automatic retention deletion runs. See the owner-approved retention periods below.
 
 ## Owner-recordable demo and submission
 
@@ -72,8 +72,8 @@ Prepare applicant details, repository URL, deployed HTTPS URL, accessible video 
 
 See the [P07B audit](P07B_PERFORMANCE_AUDIT.md) for comparable mobile Lighthouse settings and the final deployment check. Use public routes and existing synthetic reports for verification without additional production writes.
 
-## Retention proposal awaiting Abhinav's approval
+## Retention policy approved for future implementation
 
-Anyone with a public report link can view its disclosed models, volumes and savings. Propose disclosing a 90-day lifetime before new saves, then reviewing expired reports monthly for authorized deletion. Review private consultation and price-drop contacts 90 days after the last consented interaction. Review delivery and quota records after 30 days, preserving unresolved deliveries or reservations until reconciled. Confirm existing links, backup expiry, user notice and deletion requests before adopting a cutoff. Use the reviewed transaction and clean-browser verification above. No retention job is enabled.
+Anyone with a public report link can view its disclosed models, volumes and savings. On December 22 Abhinav approved disclosing a 90-day lifetime before new saves, then reviewing expired reports monthly for authorized deletion. Review private consultation and price-drop contacts 90 days after the last consented interaction. Review delivery and quota records after 30 days, preserving unresolved deliveries or reservations until reconciled. Confirm existing links, backup expiry, user notice and deletion requests before adopting a cutoff. Use the reviewed transaction and clean-browser verification above. No retention job is enabled.
 
 For the current release status use [the submission package](SUBMISSION.md). The December 22 Resend domain listing was empty. Use RESEND_FROM with an address on an owner-authorized, provider-verified domain before testing broader delivery.
