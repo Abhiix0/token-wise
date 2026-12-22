@@ -1,44 +1,44 @@
 # Build log
 
-Day 1 is a draft pending confirmation of hours and personal reflections.
+Owner-confirmed time through December 22 totals 15 hours. December 23 has one hour planned.
 
 ## Day 1 — 2026-12-18
-**Hours worked:** [Pending owner confirmation]
-**Shipped today:** [Owner to confirm work completed December 18. P00 implementation and verification continued December 19.]
+**Hours worked:** 5
+**Shipped today:** Assessment review, MVP planning, architecture and initial design direction, recalled by the owner. The earliest commit is December 19.
 **Learned:** I learned how to translate assessment requirements into a scoped MVP, establish a consistent design system, and improve UX through progressive disclosure rather than overwhelming users with information. I also understood why LLM-assisted input should be separated from deterministic financial calculations.
-**Stuck on:** [Owner to confirm December 18 blockers.]
+**Stuck on:** No specific blocker recorded.
 **Tomorrow:** Verify the P00 build and browser flows, then review the four screen foundations.
 
 ## Day 2 — 2026-12-19
-**Hours worked:** [Pending owner confirmation]
-**Shipped today:** Verified and versioned provider rates and model evidence, connected model selectors and pricing disclosures, and added catalog and workload validation coverage.
-**Learned:** [Pending owner reflection]
+**Hours worked:** 5
+**Shipped today:** Verified and versioned provider rates and model evidence, connected model selectors and pricing disclosures, and added catalog and workload validation coverage. Audited the rates for P02 and implemented the deterministic financial engine, optimization scenarios, reconciliation and tests.
+**Learned:** Independent validation and review are necessary before extracted fields reach the engine.
 **Stuck on:** The original workspace install contained a truncated Lucide declaration, then Windows held a native CSS module open during reinstall. A clean temporary install restored the P00 verification baseline. DeepSeek and Groq each published only two qualifying general-purpose choices.
-**Tomorrow:** Review the evidence and coverage exceptions. Begin the deterministic engine after P01 approval.
+**Tomorrow:** Review the engine and pricing caveats before approving P03 workload and intake work.
 
-## P02 engineering verification on 2026-12-19
+### P02 engineering verification on 2026-12-19
 
-Reviewed the existing deterministic engine and the provider documentation behind the catalog. Made ordinary workload input useful under disclosed assumptions, retained the existing model in mixed routes, moved Meterline after provider selection, and added separate evaluated and unresolved savings states. Added narrowly scoped task evidence and an independently calculated Meterline fixture. Windows locked a native dependency during the workspace install. An isolated installation restored verification without changing tracked dependencies. Owner hours and reflection remain for owner confirmation.
+Reviewed the existing deterministic engine and the provider documentation behind the catalog. Made ordinary workload input useful under disclosed assumptions, retained the existing model in mixed routes, moved Meterline after provider selection, and added separate evaluated and unresolved savings states. Added narrowly scoped task evidence and an independently calculated Meterline fixture. Windows locked a native dependency during the workspace install. An isolated installation restored verification without changing tracked dependencies.
 
-## P03 engineering on 2026-12-19
+### P03 engineering on 2026-12-19
 
-Corrected the P02 capability, cache allocation and idle workload cases. Added versioned draft storage, reviewable extraction and the server-authoritative engine handoff. Chose Groq strict structured output and an atomic Postgres ledger with a conservative per-request reservation. Verified concurrency in a disposable local database. An initial unit suite failed when the route's app alias was unresolved by Vitest, so the test now exercises the route through relative imports. Authorized live deployment credentials were unavailable. Owner hours and reflections remain pending.
+Corrected the P02 capability, cache allocation and idle workload cases. Added versioned draft storage, reviewable extraction and the server-authoritative engine handoff. Chose Groq strict structured output and an atomic Postgres ledger with a conservative per-request reservation. Verified concurrency in a disposable local database. An initial unit suite failed when the route's app alias was unresolved by Vitest, so the test now exercises the route through relative imports. Authorized live deployment credentials were unavailable.
 
-## P04 engineering on 2026-12-19
+### P04 engineering on 2026-12-19
 
-Connected reviewed analyses to a tab-scoped results screen and separated provider savings from hypothetical commercial amounts. Added exact presentation formatting, honest partial and unknown states, verified catalog evidence, routing inputs and results conversion intents. Retained the approved Ledger Glacier layout and independent example routes. The original assessment PDF and authorized live provider configuration were unavailable. Owner hours and reflections remain pending.
+Connected reviewed analyses to a tab-scoped results screen and separated provider savings from hypothetical commercial amounts. Added exact presentation formatting, honest partial and unknown states, verified catalog evidence, routing inputs and results conversion intents. Retained the approved Ledger Glacier layout and independent example routes. The original assessment PDF and authorized live provider configuration were unavailable.
 
-## P05 report delivery
+### P05 report delivery
 
 Added the server-authoritative snapshot projection, immutable report persistence, private purpose-specific contact capture, leased transactional email recovery, public routes and generated social cards. Extended local and CI verification with disposable PostgreSQL and PostgREST integration. Hosted-provider acceptance requires authorized configuration and smoke tests. P06 remains pending owner approval.
 
-## P06 engineering record
+### P06 engineering record
 
-Implemented versioned report assumptions, shared partial-savings presentation, reload recovery, bounded replay and outbound email control, and CI ledger coverage. Dates are traceable to Git. Owner hours, release date, firsthand reflections, and any other genuine daily entries remain pending confirmation.
+Implemented versioned report assumptions, shared partial-savings presentation, reload recovery, bounded replay and outbound email control, and CI ledger coverage. Dates are traceable to Git.
 
 ## Day 3 — 2026-12-20
 
-**Hours worked:** Pending owner confirmation of actual hours.
+**Hours worked:** 2
 
 **Shipped today:**
 - Audited official prices and model limits, corrected the Sol input cap, and recorded historical production evidence.
@@ -48,14 +48,14 @@ Implemented versioned report assumptions, shared partial-savings presentation, r
 - An input cap can be independently binding below a model's combined context. Hosted aliases and preview pricing need separate eligibility checks.
 
 **Stuck on:**
-- DeepSeek direct and Groq do not publish a qualifying third tier under the current criteria. Genuine interview notes and actual hours are pending.
+- DeepSeek direct and Groq do not publish a qualifying third tier under the current criteria. Genuine interview notes are pending.
 
 **Tomorrow:**
 - Review production layout stability and owner-provided customer evidence in the next authorized phase.
 
 ## Day 4 — 2026-12-21
 
-**Hours worked:** [Pending owner confirmation]
+**Hours worked:** 1
 
 **Shipped today:** Traced mobile layout shifts, stabilized the header and hero font loading, updated the privacy FAQ, expanded responsive and keyboard coverage, and consolidated production and assessment evidence.
 
@@ -64,3 +64,10 @@ Implemented versioned report assumptions, shared partial-savings presentation, r
 **Stuck on:** [Owner interview notes and firsthand reflection pending]. The Resend test sender and provider middle-tier gaps remain documented.
 
 **Tomorrow:** Prepare P07C evidence and remaining owner deliverables once authorized.
+
+## Day 5 — 2026-12-22
+**Hours worked:** 2
+**Shipped today:** Audited the original assignment, catalog tier exceptions, release tests, mobile PSI attempts, production manual journey, historical report, and Resend domain availability. Prepared the submission matrix and retention proposal.
+**Learned:** The canonical URL served the tested flows even while the hosted measurement service reported resolution errors.
+**Stuck on:** Current hosted performance scores, owner interview evidence, demo and actual daily hours.
+**Tomorrow:** Complete genuine Day 6 work and verify evidence before the submission decision.

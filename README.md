@@ -101,3 +101,7 @@ TokenWise is designed for engineering leads who own the monthly LLM API bill for
 The engine uses exact decimals so subtotals reconcile across stacked optimizations. Independent validation makes extraction useful without making it responsible for pricing. Per-task evidence enables narrower claims than a universal quality ranking. Immutable snapshots retain checked prices and assumptions when the catalog changes. The public projection lets visitors share an analysis without sharing their contact details. Atomic admission and delivery controls cap paid requests across concurrent server instances.
 
 The current catalog contains 18 models across six provider families. The [P07A catalog audit](docs/P07A_CATALOG_AUDIT.md) explains the remaining DeepSeek and Groq middle-tier coverage gaps. The historical Resend test verified one authorized inbox on the onboarding domain. General public delivery remains unverified.
+
+## Assessment handoff
+
+See the [submission package](docs/SUBMISSION.md) for release checks and outstanding owner evidence. Server configuration names are listed in [.env.example](.env.example).

@@ -215,3 +215,8 @@ The server additionally enforces one to eight workloads, at most eight warnings,
 The shipped revision uses separate system and user messages, a compact catalog, and explicit nulls. During implementation, the output contract was split into decoder-compatible structural constraints and stricter runtime validation. Tests exercised malformed JSON, unsupported catalog IDs, invalid or unexpected fields and unreported usage. An early handoff test failed because the test runner did not resolve the app path alias. Relative imports allowed it to exercise the real route. These are implementation and mock-test observations. No earlier live prompt experiments or live accuracy claims were recorded.
 
 Strict decoding constrains shape. The model can still misidentify the user's intent, units or provenance. Truncation, refusal and invalid responses preserve manual entry. Users must review the populated fields before submission.
+
+
+## Hosted semantic failure
+
+In the owner's customer-support test, the description specified no repeated prefix and no requests that could wait 24 hours. Both corresponding percentages remained unresolved, although the central workload fields were identified. The user could correct the two fields at review. This observation concerns the deployed extraction and is not a recorded comparison with an earlier prompt.
