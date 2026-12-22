@@ -2,6 +2,8 @@
 
 Three genuine conversations are pending. Recruit developers, technical founders, or engineering leads who pay for LLM APIs. Reserve 10–15 minutes each and obtain permission to quote them.
 
+The owner collected four Google Forms responses from student developers on personal projects. All four reported difficulty choosing cheaper models without losing quality. The aggregate survey supplies a follow-up question for interviews: what evidence would justify trying a cheaper model on a real workload? [Survey findings and limitations](docs/CUSTOMER_RESEARCH.md)
+
 ## Interview guide
 
 - Which models do you use today, and for which production tasks?
@@ -21,7 +23,9 @@ Allow two minutes for role and production AI usage, three for monthly spend and 
 
 Status: [Pending genuine owner-provided notes]. Give the participant a synthetic workload and let them configure it without coaching. Ask them to explain the estimate, recommendation, alternatives, and which information a saved report exposes. Record where they hesitated and what would build trust.
 
-In both interview records, leave participant details, spend, quotes, findings and product implications pending until supplied with permission.
+## Interview 3 — quality and cost decision
+
+Pending. Ask a participant who pays for LLM APIs to walk through their last model comparison and how they judged acceptable quality. For all three entries, request the genuine individual responses, conversation notes and approved quotations before drafting.
 
 ## Entry template
 

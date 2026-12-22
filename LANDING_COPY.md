@@ -14,6 +14,8 @@ Analyze your LLM workload, discover cheaper models, and estimate savings through
 
 The landing page shows a clearly labeled synthetic cost example and verified pricing coverage across six provider families. Anyone can analyze a workload without logging in. Provider names identify catalog coverage.
 
+**Proposed survey copy:** Four student developers working on personal projects answered our survey. All four said choosing a cheaper model without losing quality was a challenge. [Survey details](docs/CUSTOMER_RESEARCH.md)
+
 ## FAQ
 
 **Is my data stored?** Manual workload drafts stay in your browser, and the latest analysis stays in this tab for the session. AI-assisted extraction sends your description to Groq. Manual entry works without an AI call. Saving a report stores the disclosed workload and cost estimates in our database so anyone with the link can view them. Optional contact details stay private. The public report excludes contact details and raw descriptions.

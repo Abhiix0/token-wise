@@ -4,6 +4,10 @@
 
 [Public repository](https://github.com/Abhiix0/token-wise) · [Production](https://token-wise-three.vercel.app/) · [Hosted verification](PRODUCTION_VERIFICATION.md) · [Demo recording instructions](RELEASE.md#owner-recordable-demo-and-submission)
 
+## Customer discovery
+
+All four survey respondents were student developers on personal projects. All four reported difficulty selecting cheaper models without losing quality. All three who tried TokenWise rated it positively. Commercial startup demand and willingness to pay remain unvalidated. Owner review and the three qualifying interviews are still required before submission. [Survey method, counts and limits](CUSTOMER_RESEARCH.md)
+
 ## Acceptance matrix
 
 Reviewed against the eight-page Credex brief on December 22. Status reflects the evidence identified below.
@@ -24,9 +28,9 @@ ARCHITECTURE.md | System diagram, data flow, stack, latency, cost and scaling | 
 TESTS.md and .github/workflows/ci.yml | Unit, browser and disposable DB inventories and main-push workflow | PASS | Confirm exact-SHA workflow success before handoff.
 PRICING_SOURCES.md and MODEL_TIERS.md | Generated catalog documents, official sources and classification caveats | PASS | Keep partial lineup coverage explicit.
 PROMPTS.md | Shipped messages, schema and rationale. Failed implementation tests documented | PARTIAL | Supply an actual failed early extraction example for the prompt evolution claim.
-GTM.md, UNIT_ECONOMICS.md and METRICS.md | 392, 383 and 253 whitespace-delimited words including headings. Acquisition and retention are assumptions | PASS | Replace assumptions only with measured evidence.
-LANDING_COPY.md | Hero, CTA, synthetic example and FAQ | PARTIAL | Confirm assessment acceptance of synthetic cost evidence as social proof.
-CUSTOMER_CONVERSATIONS.md | Interview guide, zero qualifying interviews evidenced | BLOCKED | Three 10–15 minute conversations, 150–300 words each, participant context, three direct quotes, surprise and implication.
+GTM.md, UNIT_ECONOMICS.md and METRICS.md | 455, 383 and 333 whitespace-delimited words including headings. Acquisition and retention are assumptions | PASS | Replace assumptions only with measured evidence.
+LANDING_COPY.md | Hero, CTA, FAQ and proposed social proof copy sourced to a four-person student survey | PASS | Review proposed wording before publication.
+CUSTOMER_CONVERSATIONS.md | Four survey responses and an interview guide; zero of three qualifying conversations documented | BLOCKED | Three 10–15 minute conversations, 150–300 words each, participant context, three direct quotes, surprise and implication.
 RETRO.md | Five owner-based answers, proposed ratings and documented hotfix | PARTIAL | Owner to approve final wording and ratings. Hosted extraction failure is documented without an early-version claim.
 BUILD_LOG.md and Git history | December 19–21 before this release preparation, December 22 work documented | PARTIAL | Owner confirmed 5, 5, 2, 1 and 2 hours for Days 1–5. Complete December 23 after meaningful work. Five genuine dates required.
 Final form and recording | Demo and owner submission outstanding | BLOCKED | Check video in signed-out browser and submit once after review.

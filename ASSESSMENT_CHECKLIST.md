@@ -7,6 +7,8 @@ Source: inspected eight-page Credex Web Development Intern Assignment, Round 1, 
 
 See the [December 22 requirement-by-requirement submission matrix](docs/SUBMISSION.md). Older phase records below describe the status at the time.
 
+**Customer discovery remains BLOCKED for interviews.** Four student developers on personal projects answered the exploratory survey. All four selected quality loss as a concern when considering cheaper models. Zero of three required interviews are documented. [Survey evidence](docs/CUSTOMER_RESEARCH.md) · [Interview requirements](CUSTOMER_CONVERSATIONS.md)
+
 ## Historical delivery roadmap
 
 | Phase | Scope |
