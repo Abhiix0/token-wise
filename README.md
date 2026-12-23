@@ -122,7 +122,6 @@ Manual drafts remain in the browser; AI-assisted descriptions are sent to Groq. 
 | [Architecture](ARCHITECTURE.md) | [Go-to-market](GTM.md) |
 | [Build log](BUILD_LOG.md) | [Unit economics](UNIT_ECONOMICS.md) |
 | [Development log](DEVLOG.md) | |
-| [Development log](DEVLOG.md) | |
 | [Retrospective](RETRO.md) | [Customer conversations](CUSTOMER_CONVERSATIONS.md) |
 | [Tests](TESTS.md) | [Survey evidence](docs/CUSTOMER_RESEARCH.md) |
 | [Pricing sources](PRICING_SOURCES.md) | [Landing copy](LANDING_COPY.md) |
