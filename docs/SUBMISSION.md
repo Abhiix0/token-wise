@@ -6,11 +6,11 @@
 
 ## Customer discovery
 
-All four survey respondents were student developers on personal projects. All four reported difficulty selecting cheaper models without losing quality. All three who tried TokenWise rated it positively. Commercial startup demand and willingness to pay remain unvalidated. Owner review and the three qualifying interviews are still required before submission. [Survey method, counts and limits](CUSTOMER_RESEARCH.md)
+All four survey respondents were student developers on personal projects. All four reported difficulty selecting cheaper models without losing quality. Three reported difficulty understanding token usage, two reported unexpected bills, and two reported nonzero monthly API spending. All three who tried TokenWise rated it positively. Commercial startup demand and willingness to pay remain unvalidated. Owner review and the three qualifying interviews are still required before submission. [Survey method, counts and limits](CUSTOMER_RESEARCH.md)
 
 ## Acceptance matrix
 
-Reviewed against the eight-page Credex brief on December 22. Status reflects the evidence identified below.
+Reviewed against the eight-page Credex brief on December 23 (repository snapshot at December 22 commit 855d05a). Status reflects the evidence identified below.
 
 Requirement | Evidence | Status | Required action
 --- | --- | --- | ---
@@ -22,8 +22,8 @@ Results and conversion | Hosted manual results and conditional recommendations, 
 Private lead capture, PostgreSQL, transactional report email | Prior hosted save and one accepted onboarding message received by owner | PARTIAL | Verify an owned sending domain and explicitly authorized independent recipient.
 Shareable report and dynamic social metadata | Approved historical report and image, unknown ID 404 | PASS | Disclose that possession of the public URL permits access.
 Framework, server-side AI, abuse controls and spend limit | Next.js, TypeScript, server handlers, limits and serialized UTC reservations at $4/day | PASS | Monitor settlement and key use outside the app.
-Mobile performance/accessibility/best practices | December 22 canonical mobile CLI scores 92/100/100, 98/100/100 and 100/100/100. Zero CLS throughout | PASS | Google-hosted PSI remains NOT VERIFIED after quota and resolution errors.
-README.md | Product, links, setup, screenshots and decisions present | PARTIAL | Add a real accessible demo.
+Mobile performance/accessibility/best practices | December 23 canonical mobile CLI: Performance 75, 89, 89. Accessibility and Best Practices 100 on all runs. CLS 0 throughout. | Median meets 85/90/90; two of three individual passes | December 22 Google-hosted PSI attempts returned no report.
+README.md | Product, production link, setup, three embedded screenshots and five trade-offs | PARTIAL | Owner will provide the video URL directly in the form. The brief also requires it in the README.
 ARCHITECTURE.md | System diagram, data flow, stack, latency, cost and scaling | PASS | None.
 TESTS.md and .github/workflows/ci.yml | Unit, browser and disposable DB inventories and main-push workflow | PASS | Confirm exact-SHA workflow success before handoff.
 PRICING_SOURCES.md and MODEL_TIERS.md | Generated catalog documents, official sources and classification caveats | PASS | Keep partial lineup coverage explicit.
@@ -31,9 +31,9 @@ PROMPTS.md | Shipped messages, schema and rationale. Failed implementation tests
 GTM.md, UNIT_ECONOMICS.md and METRICS.md | 455, 383 and 333 whitespace-delimited words including headings. Acquisition and retention are assumptions | PASS | Replace assumptions only with measured evidence.
 LANDING_COPY.md | Hero, CTA, FAQ and proposed social proof copy sourced to a four-person student survey | PASS | Review proposed wording before publication.
 CUSTOMER_CONVERSATIONS.md | Four survey responses and an interview guide; zero of three qualifying conversations documented | BLOCKED | Three 10–15 minute conversations, 150–300 words each, participant context, three direct quotes, surprise and implication.
-RETRO.md | Five owner-based answers, proposed ratings and documented hotfix | PARTIAL | Owner to approve final wording and ratings. Hosted extraction failure is documented without an early-version claim.
-BUILD_LOG.md and Git history | December 19–21 before this release preparation, December 22 work documented | PARTIAL | Owner confirmed 5, 5, 2, 1 and 2 hours for Days 1–5. Complete December 23 after meaningful work. Five genuine dates required.
-Final form and recording | Demo and owner submission outstanding | BLOCKED | Check video in signed-out browser and submit once after review.
+RETRO.md | All five answers are within 150–400 words. Proposed scores in rubric order: 8, 8, 9, 9, 8. | PARTIAL | Owner approval outstanding. A hosted extraction error is documented, but an early-version input and fix are unverified.
+BUILD_LOG.md and Git history | December 18–23 hours were 5, 5, 2, 1, 2 and 2, totaling 17 hours. December 18 planning predates the first commit. | See release identity | Five distinct author dates required.
+Final form and recording | Final narrated demo MP4 rendered; accessible URL and owner submission outstanding | BLOCKED | Host the video, verify signed-out playback, and submit once after review.
 
 ## Financial checks
 
@@ -45,10 +45,8 @@ DeepSeek lists two distinct direct models. Its legacy Flash IDs resolve to one r
 
 ## Release identity
 
-Verified release commit **7a33e73b0958ab6a27977ae8e6e0359dacd80966**. The subsequent documentation commit records its evidence. [Release tree](https://github.com/Abhiix0/token-wise/tree/7a33e73b0958ab6a27977ae8e6e0359dacd80966) · [Successful release CI](https://github.com/Abhiix0/token-wise/actions/runs/51083813129) · [Successful Vercel deployment](https://vercel.com/abhis-projects-5024a34b/token-wise/CFm7AWXMJKxgYbNtHfLGVdRBKXwz)
+December 23 local checks passed 135 unit tests, 36 ordinary browser tests, three database-backed browser scenarios and both disposable database suites. Production dependencies had zero reported advisories. Canonical mobile navigation, manual analysis, both example views, the historical report, its 1200 × 630 image and the unknown-ID 404 passed. [Detailed measurements and scope](PRODUCTION_VERIFICATION.md)
 
-The core manual application is operational. Broad email delivery remains restricted. Retention periods were approved for future implementation on December 22. Official form submission remains with the owner.
+Local and remote main matched the December 22 baseline `855d05a22aecac95d88b01e3946f5488311c401d` before release. See the [main workflow history](https://github.com/Abhiix0/token-wise/actions/workflows/ci.yml) and [dated production verification](PRODUCTION_VERIFICATION.md). The owner will review and submit the official form.
 
-Application baseline checked locally and on remote main before this documentation release: 1873030f98d73ae802b29fb478304d50d3100d95. Exact commit checks and deployment statuses are attached by GitHub to each revision. [Main workflow history](https://github.com/Abhiix0/token-wise/actions/workflows/ci.yml)
-
-Local release verification passed 135 unit tests, 36 ordinary Chromium tests, three database-backed Chromium tests, and both disposable database suites. Production dependency audit reported zero vulnerabilities. See the dated [verification log](PRODUCTION_VERIFICATION.md) for failed attempts and scope.
+The earlier December 22 release has its own [revision](https://github.com/Abhiix0/token-wise/tree/7a33e73b0958ab6a27977ae8e6e0359dacd80966), [CI run](https://github.com/Abhiix0/token-wise/actions/runs/51083813129) and [Vercel deployment](https://vercel.com/abhis-projects-5024a34b/token-wise/CFm7AWXMJKxgYbNtHfLGVdRBKXwz). The owner approved retention periods that day for future implementation.

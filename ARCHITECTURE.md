@@ -21,18 +21,28 @@ flowchart LR
   H --> E[Server catalog and deterministic engine]
   E --> S[Validated tab-scoped analysis snapshot]
   S --> A[Live results and conversion intent]
+  A --> RS[POST /api/reports]
+  RS --> E
+  RS --> DB[(Supabase: immutable snapshot and private lead)]
+  DB --> RP[Public report and social image]
+  DB --> EM[Optional Resend delivery]
   P --> C[Clipboard action]
+  RP --> C
 ```
 
-Next.js App Router routes live under `src/app`. The root layout shares the navigation, footer, metadata, and self-hosted fonts. The report route pre-renders the allowed example ID and rejects unknown IDs. The results route reads an explicit example query parameter. Presentational UI stays in server components. The optimizer editor and clipboard action use client components for browser state and APIs.
+Next.js App Router routes live under `src/app`. The root layout shares the navigation, footer, metadata, and self-hosted fonts. The report route serves the allowed example ID and saved immutable public reports, returning 404 for unknown IDs. The results route reads an explicit example query parameter. Presentational UI stays in server components. The optimizer editor and clipboard action use client components for browser state and APIs.
 
 Strict TypeScript checks component boundaries. Tailwind loads the shared stylesheet and exposes selected Ledger Glacier tokens. CSS custom properties are the source for semantic roles and responsive presentation. Ripple paths share one SVG component, use per-instance gradient IDs, and sit behind real HTML content. The static decorative artwork does not trigger layout or motion.
 
-## Future report delivery
+## Report delivery and scaling
 
-Plain-English intake → server-side extraction → schema validation and review → deterministic engine → sanitized immutable report → optional lead capture and transactional email. Manual entry shares the reviewed workload contract and will work when extraction is unavailable. P03 uses Supabase for the intake ledger and an isolated HTTP adapter for Groq. Report persistence and transactional email are deferred.
+Plain-English intake → server-side extraction → schema validation and review → deterministic engine → sanitized immutable report → optional lead capture and transactional email. Manual entry uses the same reviewed workload contract and works when extraction is unavailable. Supabase stores the intake ledger, immutable report snapshots, private leads and delivery state; Groq is accessed through an isolated server adapter, and Resend handles optional email. See P05/P06 below for the implemented persistence and recovery details.
 
-P03 implements LLM cost and latency controls. The design calls for bounded input and output, a timeout, per-IP limits, and atomic worst-case spend reservations against a hard daily ceiling. Preserve manual use when extraction or spend controls are unavailable. At 10,000 reports/day, measure read/write patterns, cache public immutable snapshots, index lookups by ID, and process email through an idempotent queue if volume warrants it.
+P03 implements LLM cost and latency controls. The implementation bounds input and output, enforces a timeout and per-IP limits, and reserves worst-case spend atomically against a $4 UTC-day application ceiling. Preserve manual use when extraction or spend controls are unavailable. At 10,000 reports/day, measure read/write patterns, cache public immutable snapshots, index lookups by ID, and process email through an idempotent queue if volume warrants it.
+
+## Historical implementation notes
+
+The following phase sections describe the decisions and milestones at the time they were made; the current delivery status is maintained in [the submission matrix](docs/SUBMISSION.md).
 
 ## Scope decisions
 

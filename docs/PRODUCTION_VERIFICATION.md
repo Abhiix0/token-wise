@@ -1,5 +1,21 @@
 # TokenWise production verification
 
+## December 23 release verification
+
+On the canonical site, signed-out Chromium at 390 px returned HTTP 200 for the landing page, optimizer, empty results, illustrative results, example report and approved advanced report. Each fit the viewport. A visitor could follow the landing CTA, enter a synthetic manual workload and reach a conditional live estimate. The historical report still showed $49,589.76 annual provider savings. Its dynamic PNG measured 1200 × 630. A well-formed unknown ID returned HTTP 404. Groq, email and persistent report or lead creation were outside this smoke run.
+
+Mobile Lighthouse CLI 13.9.1 measured the canonical landing page through Playwright Chromium. The initial standalone launch hit a Chrome interstitial and produced no score. The following completed runs used the default mobile simulation. The median met the assessment thresholds, with one below-threshold Performance result. These are local CLI measurements of production. The Google-hosted results are dated separately below.
+
+| Start (UTC) | Performance | Accessibility | Best Practices | CLS | Total blocking time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 04:23:24 | 75 | 100 | 100 | 0 | 753 ms |
+| 04:23:51 | 89 | 100 | 100 | 0 | 456 ms |
+| 04:24:11 | 89 | 100 | 100 | 0 | 439 ms |
+
+Locked installation, lint, type-check, 135 unit tests, catalog document consistency, production build and Chromium installation passed. All 36 ordinary browser tests passed. All three database-backed browser scenarios passed in the separate report suite. Disposable PostgreSQL and PostgREST verified report privacy, consent, replay, recovery, historical compatibility and email controls. A fresh PostgreSQL instance passed the intake ledger suite, including concurrent admission against the $4 UTC daily ceiling. The production dependency audit returned zero advisories.
+
+The release audit checked 159 tracked files and 15 built client JavaScript files against five configured credential values and common key signatures, with zero matches. The populated environment file, dependency directory, build output, caches and test artifacts were ignored. The video remained outside the repository.
+
 Canonical site: [TokenWise](https://token-wise-three.vercel.app/). Historical hosted evidence below used catalog `2026-12-19.3`. All workloads and report links here are approved synthetic examples. P07A does not repeat paid extraction, email delivery, or report writes.
 
 ## Historical production results

@@ -26,7 +26,7 @@ The shipped prompt asks for explicit missing values, and the application records
 
 ## 4. How I used AI coding tools
 
-I used ChatGPT to organize the requirements into phases, compare architectural options, review repository snapshots and turn a broad product goal into focused engineering instructions. Codex implemented features, wrote and ran tests, corrected defects, maintained documentation and delivered changes through GitHub. Claude supported research and product discovery. I retained responsibility for the decisions about which features belonged in the MVP, the order of work, production configuration and acceptance.
+I used ChatGPT to organize the requirements into phases, compare architectural options, review repository snapshots and turn a broad product goal into focused engineering instructions. Claude supported planning and review through research and product discovery. Codex implemented features, wrote and ran tests, corrected defects, maintained documentation and delivered changes through GitHub. I directed the architecture and decided which features belonged in the MVP, the order of work, production configuration and acceptance.
 
 One place where my review changed the outcome was report saving. Local verification gave the implementation a clean result, but the deployed interface disabled both report actions. Manual hosted testing exposed the canonical-origin mismatch. Correcting it required a targeted change, regression coverage and a fresh check on the public host. A green test suite had answered a narrower question than the one I needed to answer before release.
 
