@@ -45,6 +45,8 @@ DeepSeek lists two distinct direct models. Its legacy Flash IDs resolve to one r
 
 ## Release identity
 
+P08 release SHA **`623f58427764b8969e091d3b229d2d201a396737`**. Local HEAD and remote main matched after the normal push. Git records five distinct author dates, December 19, 20, 21, 22 and 23. This handoff records the release SHA in a subsequent documentation commit. [Release tree](https://github.com/Abhiix0/token-wise/tree/623f58427764b8969e091d3b229d2d201a396737) · [Exact release CI](https://github.com/Abhiix0/token-wise/actions/runs/51246840718) · [Exact release deployment](https://vercel.com/abhis-projects-5024a34b/token-wise/AWMhT6mmt2GG2sszSWxaQQ3nBwGu) · [Current main revision and checks](https://github.com/Abhiix0/token-wise/commit/main)
+
 December 23 local checks passed 135 unit tests, 36 ordinary browser tests, three database-backed browser scenarios and both disposable database suites. Production dependencies had zero reported advisories. Canonical mobile navigation, manual analysis, both example views, the historical report, its 1200 × 630 image and the unknown-ID 404 passed. [Detailed measurements and scope](PRODUCTION_VERIFICATION.md)
 
 Local and remote main matched the December 22 baseline `855d05a22aecac95d88b01e3946f5488311c401d` before release. See the [main workflow history](https://github.com/Abhiix0/token-wise/actions/workflows/ci.yml) and [dated production verification](PRODUCTION_VERIFICATION.md). The owner will review and submit the official form.
