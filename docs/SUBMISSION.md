@@ -10,6 +10,8 @@ All four survey respondents were student developers on personal projects. All fo
 
 ## Acceptance matrix
 
+All fourteen owner-requested Markdown files are at the repository root. The [development log](../DEVLOG.md) traces engineering milestones to Git, and the [daily build log](../BUILD_LOG.md) follows the brief’s six-entry format. The [README document index](../README.md#assessment-documents) links the complete set.
+
 Reviewed against the eight-page Credex brief on December 23 (repository snapshot at December 22 commit 855d05a). Status reflects the evidence identified below.
 
 Requirement | Evidence | Status | Required action
